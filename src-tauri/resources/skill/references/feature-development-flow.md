@@ -44,7 +44,7 @@ The Knowledge-first feature change gate applies before implementation and again 
 Before designing the feature, follow `predecessor-code-policy.md`:
 
 - Resolve the configured primary predecessor from private local instructions, then search the primary predecessor only by default. Search the secondary predecessor only when the user explicitly requests a broader predecessor search.
-- Search the current project first, then the available `RedCliff`, `StarMon`, and `StealItem` repositories.
+- Search the current project first, then the available `RedCliff` (赤壁), `StarMon` (灵兽), `StealItemV2` (启灵/偷鸡2), and `StealItem` (偷鸡1, legacy) repositories.
 - Inspect the complete config -> authority -> RPC/event -> UI -> replication/save -> reconnect path instead of copying an isolated function.
 - Cross-check the candidate with `references/wiki/官方API参考手册.md`, `references/wiki/新增内容_1.37版本.md`, the matching official category document, and `references/wiki/论坛经验帖_绿洲启妹.md`.
 - If a relevant code or knowledge-base document is confirmed, say the exact standalone sentence `已查到相关实现`. Identify code by project, file, function/table, and commit; identify documentation by knowledge-base file and section/article. Never reveal a configured predecessor identity.
