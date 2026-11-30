@@ -52,3 +52,5 @@ python .\scripts\check_companion_skill_versions.py
 The check compares the installed Skill `VERSION` with the actual running `oasis-companion.exe`. It normalizes MSI/Tauri versions such as `1.26.816+2` or `1.26.816.2` to canonical `1.260816.2` before comparing.
 
 Treat only `status=match` and exit code `0` as complete. If the result is `mismatch` or `blocked`, do not report the update as successful. Install or restart the matching Companion, verify the running executable path, and rerun the check. A Skill update status, Git revision, settings page, or matching installer on disk is not proof that the running desktop process has the correct version.
+
+If the optional Companion is not installed, the check returns `status=blocked` with `Oasis Companion executable was not found`. That is expected for a Claude-only or Codex-only checkout that does not use the Companion UI workflow; report the Companion release as unverified, not the Skill as broken. Install the matching Companion before claiming a bundled Companion release is complete.

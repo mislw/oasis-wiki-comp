@@ -363,6 +363,87 @@ Suggested prompt:
 I found <path>. It is <file type and purpose>. Git currently shows it as <untracked/staged/committed/pushed in commit>. The UGC editor does not use this file / its project purpose is not confirmed. Do you want me to (A) leave it, (B) delete it and add a narrow ignore rule, or (C) if already pushed, create a cleanup commit and push the deletion? Rewriting the remote history is a separate high-risk action and will not be performed without another explicit confirmation.
 ```
 
+## PIE Starts A Different Map Than The One You Edited
+
+Symptoms:
+
+- The player spawns at `0,0,0` and falls through the world, or PIE loads a different scene than the one open in the editor.
+- The map you edited clearly has a `PlayerStart`, but the server logs `GetDynamicPlayerStart There are 0 SelectablePlayerStarts` and `RestartPlayerAtPlayerStart adjustedLocation=0,0,0`.
+
+Check:
+
+- PIE loads the project config's `StartMapName` from `<Project>.ugcproj`, not the map currently open in the editor. Read that line first when spawn coordinates are wrong.
+- Confirm the target map actually contains `PlayerStart` actors. A terrain sublevel usually has none; the persistent level owns spawn points.
+- The editor process caches the old start map in memory. After editing the file on disk, restart the editor before using "save project config", or it can write the old value back.
+- Verify from the server log's `UEngine::LoadMap begin, Map=...` and `RestartPlayerAtPlayerStart adjustedLocation=...` lines, not from the editor viewport.
+
+## Audio Event Fires But Is Silent
+
+Symptoms:
+
+- `[WWise] PostEvent2 ... playingID=` is non-zero, the bank and `.wem` load, but the player hears nothing.
+- The same event plays when called manually from another path, or only in one code path.
+
+Check:
+
+- `PlaySound2D` can be silent for a BGM event even when the event fires; `UGCSoundManagerSystem.PlaySoundWithLoop(AKEvent, localPlayerController)` plays the same event. Use the loop form for BGM and stop with `StopSoundByActor(localPlayerController)`.
+- Do not attach a global BGM loop to the Pawn: combat state (`UStatePC_Fight::DelayStopSound`) can `StopAll` its `AkComponent`. Attach to the local PlayerController.
+- Keep a hard reference to the AKEvent on a long-lived object (for example `GameState.GlobalBGMEvent`); otherwise garbage collection unloads the bank and the music stops.
+- Check the asset import category. A BGM imported as a 3D template (`UGC_Ambience_3D_Template`) attenuates by distance; its `AkComponent` at the origin is inaudible when the player is far away. Working one-shot SFX in the same project are usually 2D templates. Reimport as 2D/BGM with loop enabled; the asset name must equal the Wwise event name.
+- There is no runtime "loop + volume" API. `PlaySoundWithLoop` has no volume parameter; `PlaySoundWithVolumePitch` is one-shot. Adjust the asset's volume property or use a 2D/BGM import.
+- Verify with three log facts together: event `playingID`, `AkComponent` world location, and `CreateReadFileCustomParam ...wem` media load. A nonzero `playingID` alone does not prove audibility.
+
+## ViewTarget Falls Back To Pawn After Possess Or Respawn
+
+Symptoms:
+
+- The designed MOBA/overhead camera suddenly becomes the pawn's own third-person SpringArm view.
+- The player can rotate the camera freely and the character fills the screen.
+
+Check:
+
+- Inspect the PlayerController CDO: `bNeedResetCameraOnPossess=True` resets `ViewTarget` to the Pawn on any re-Possess. `bAutoManageActiveCameraTarget=False` alone does not prevent it.
+- Find every path that spawns or re-possesses a pawn: respawn, level return, room exit, character switch. Each must call the project's camera init (`InitCamera` or equivalent) again; an init only on first login is not enough.
+- Confirm the active `ViewTarget` and the project camera actor at runtime before changing camera code.
+
+## Move-Speed Scale Set Accumulates Equipment Modifiers
+
+Symptoms:
+
+- Escort/carry speed grows every round (for example +3 each time) after equipping a movement-speed item.
+- The HUD speed value climbs 241 → 964 → 1687 across repeated escorts.
+
+Check:
+
+- Writing `UGCGeneralMoveSpeedScale` with `SetGameAttributeValue` changes the base value. Equipment buffs add dynamic modifiers on top; restoring "the saved total" writes base+equipment back as the new base, and the next round adds the equipment again.
+- Read the standard speed as `CharacterMovement.MaxWalkSpeed / UGCGeneralMoveSpeedScale`, then use `UGCPawnAttrSystem.SetWalkSpeedScale` for the temporary multiplier and restore the previous scale when the state ends.
+- If the design says a state ignores equipment bonuses, divide the equipment multiplier out; verify with the item equipped and check the attribute modifier log.
+- Sprint can bypass a walk-speed scale. Disable the Sprint pawn state (`UGCPawnSystem.DisabledPawnState(Pawn, EPawnState.Sprint, true)`) as well as joystick sprint when the state must cap speed.
+
+## Particle Color Comes From The Material Texture
+
+Symptoms:
+
+- Changing the particle system's color parameter does nothing; the effect stays magenta/purple or keeps its original color.
+- A black tire-mark or smoke effect cannot be tinted by particle color alone.
+
+Check:
+
+- Inspect the particle material. If color comes from its own `Color_Tex` texture, particle color is ignored. Create a material instance and set `Desaturation` / `Color_Desaturation` to 1 for a black look, or change the texture parameter if one is exposed.
+- Verify on a restarted client: an existing PIE session can keep the old material in memory even after the asset is saved.
+
+## Custom Damage Calculation Silently Returns 1x
+
+Symptoms:
+
+- A custom `UGCGlobalDamageCalculation` reads attributes such as `SignalHP` / `MaxSignalHP` and applies tiered multipliers, but damage never changes.
+- The log shows repeated attribute reads on every hit.
+
+Check:
+
+- Confirm the attribute exists in the attribute manager and is exported. A missing attribute returns nil/0, so `Current / Max` becomes `0/0 = nan`; every `nan > x` comparison is false and execution falls through to the 1.0 branch.
+- Check whether the damage calculation asset is actually assigned in project settings before blaming the formula.
+
 ## Teaching Answer Checklist
 
 Before answering with code, make sure the answer says:

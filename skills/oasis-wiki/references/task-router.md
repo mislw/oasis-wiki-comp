@@ -130,6 +130,30 @@ Read:
 
 Rule: DataTable/UAEDataTable rows are treated as source data. Runtime logic must not mutate returned row objects directly; copy the row into a normal Lua table before changing derived values.
 
+### Audio And BGM
+
+Use when the user asks about background music, sound effects, missing audio, Wwise events, audio import settings, or volume.
+
+Trigger examples:
+
+- `BGM`
+- `背景音乐`
+- `音效`
+- `没声音`
+- `播放不出来`
+- `Wwise`
+- `AkEvent`
+- `PlaySound2D` / `PlaySoundWithLoop`
+- `bank` / `音频导入`
+
+Read:
+
+- `references/pitfalls.md` under `Audio Event Fires But Is Silent`
+- Project BGM/audio config (`GlobalConfig`, GameState/PlayerController play and stop paths)
+- Search `references/wiki/*.md` for `音频`, `音效`, `BGM`, `Wwise` when setup or import behavior is uncertain
+
+Separate the chain before changing code: event dispatch (`PostEvent2 playingID`), media/bank load (`CreateReadFileCustomParam ...wem`), asset import category (2D/BGM vs 3D), playback attachment (local PlayerController vs Pawn), and distance attenuation (`AkComponent` location). A nonzero `playingID` proves dispatch only, not audibility. For a global BGM loop, prefer `PlaySoundWithLoop(AKEvent, localPlayerController)`, keep a hard reference to the event, and stop with `StopSoundByActor(localPlayerController)`.
+
 ### UI Design System
 
 Use when the user asks to analyze UI screenshots, extract or correct reusable controls, build a project-specific style/component library, optimize a UI mockup, plan a complete UI Tree, or generate a new page from an existing control library.
