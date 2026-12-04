@@ -1,0 +1,76 @@
+{
+  "_comment": "契约登记处索引（定稿 §2.1.6）。⚠️ 维护纪律（2026-09-11 用户定标：实通用，禁塞特例）：本文件只做【路由】——谁拥有哪个域、公开哪些数据字段、谁引用谁；API/委托/消息明细一律查各 owner 的 contract.md（正文件权威，带参数/端/用途），禁止在此复抄数组副本。本文件为手工维护（gen_index.py 只生成 skill.index.yaml，不产出本文件）；改契约时同步改 contract.md 与本表。分类口径：契约=有 owner skill 的域；机制=平台基础能力（归 mechanisms/，谁都可引用）。",
+  "generated_at": "2026-09-11",
+  "contracts": {
+    "combat-skill": {
+      "owner": "ugc-workflow-combat-skill",
+      "file": "combat-skill.contract.md",
+      "public_fields": ["技能ID", "Slot", "CD时间", "是否就绪", "是否激活中", "技能类型", "技能图标", "技能名称", "当前充能层数", "蓄力进度"],
+      "internal_fields": ["编排结构(State/Sequence/Task)", "内部变量池", "生命周期钩子", "Task基类钩子", "PESkillTask_Lua绑定"],
+      "uses_mechanisms": ["damage", "buff", "projectile", "attribute", "gameplay-tag", "world-play"]
+    },
+    "gamemode": {
+      "owner": "ugc-workflow-gamemode",
+      "file": "gamemode.contract.md",
+      "public_fields": ["CurrentPhaseInfo", "TeamScore", "PlayerScore", "BattleRemainSec", "CaptureStates(占点扩展·M8)", "TeamIDByPlayerKey", "CampIDByTeamID"],
+      "public_apis_note": "GameSettle/LevelSettle/ChangePlayerTeamID/SetCampRelation（明细见 contract.md）",
+      "internal_fields": ["状态机bChangingPhase防重入锁", "BattleAreaList/CDO_CFG_变量", "计分记账位置(PVP自管/PVE引擎线)"],
+      "uses_mechanisms": ["messaging", "map-mark", "scene-spawn", "datatable"]
+    },
+    "weapon": {
+      "owner": "ugc-workflow-entity",
+      "file": "weapon.contract.md",
+      "public_fields": ["当前武器", "当前武器槽位", "上一把武器", "武器物品ID", "武器名称", "当前使用弹药ID", "武器数值(伤害/射速/弹匣等)", "武器配件列表"],
+      "public_apis_note": "UGCWeaponManagerSystem.Get*/Switch*、UGCGunSystem.Get*/Set*/StartFire(C)/Reload(C)/OpenScope(C) 等（明细见 contract.md）",
+      "public_delegates_note": "OnBulletHitDelegate(S)/OnCurBarrelBulletChangeDelegate(C)/装备与开火委托/换弹委托（明细见 contract.md）",
+      "public_messages_note": "UGC.Weapon.Fire/StopFire/Reload/BulletHit/PostEquipWeapon/SwitchWeapon/ScopeIn/ScopeOut（明细见 contract.md）",
+      "internal_fields": ["装配流水线", "配件内部结构", "弹道计算细节"],
+      "uses_mechanisms": ["damage", "projectile", "attribute", "gameplay-tag"]
+    },
+    "monster": {
+      "owner": "ugc-workflow-monster",
+      "file": "monster.contract.md",
+      "public_fields": ["名字", "血量", "血量上限", "等级", "位置", "阵营", "移速", "当前目标"],
+      "internal_fields": ["行为树/AI 状态", "刷新配置", "内部仇恨值"],
+      "uses_mechanisms": ["damage", "buff", "scene-spawn", "spawn-refresh-chain", "attribute"]
+    },
+    "item": {
+      "owner": "ugc-workflow-item",
+      "file": "item.contract.md",
+      "public_fields": ["物品ID", "名字", "图标", "类型", "品质", "属性", "堆叠上限"],
+      "public_apis_note": "UGCBackpackSystemV2 Add/Remove/Drop/Get*/Use*/Equip*族、UGCBackPackSystem(V1)、UGCItemSystemV2 拾取族（明细见 contract.md）",
+      "public_delegates_note": "ItemChangeDelegateV2(数量变化)/ItemOperationInfoDelegateV2(操作通知)（明细见 contract.md）",
+      "internal_fields": ["数据表行结构", "掉落规则", "实例化数据", "V2背包配置(CanDrop/CanRemove/ShouldPersist/Tags)"],
+      "uses_mechanisms": ["datatable", "backpack", "damage", "projectile"]
+    },
+    "player": {
+      "owner": "ugc-workflow-gamemode",
+      "file": "player.contract.md",
+      "public_fields": ["血量", "血量上限", "移速", "等级", "阵营"],
+      "internal_fields": ["输入绑定", "相机配置"],
+      "uses_mechanisms": ["attribute", "damage", "buff", "gameplay-tag"]
+    },
+    "rank": {
+      "owner": "ugc-workflow-system",
+      "file": "rank.contract.md",
+      "public_fields": ["RankID", "Score", "RankingCycles", "FriendScoreData"],
+      "public_apis_note": "RankingListManager:UpdateScore/GetShowRankData/GetPlayerRankData/Server_GetFriendRankData（明细见 contract.md）",
+      "references": ["UI-05", "GM-02", "GM-03"],
+      "note": "20260910 UI-05-F1 修复：补 rank 条目（RAG 实证 RankingListManager GamePart）"
+    }
+  },
+  "references": [
+    { "from": "ugc-workflow-monster", "reads": "combat-skill.ActivateSkill/CanActivateSkill/IsActivating/DeActivateSkill", "why": "怪物 AI 释放/打断技能" },
+    { "from": "ugc-workflow-ui", "reads": "combat-skill.CheckCDReady/GetRemainingCDTime/GetCDRecoveryTime/IsSkillEnable/CanActivateSkill/GetSkillIconPath/GetSkillName/GetCurrentLayer", "why": "技能面板 CD 显示/按钮状态/图标" },
+    { "from": "ugc-workflow-ui", "subscribes": "combat-skill.CDStateChangeHandle/EnableChangeHandle/OnUIInfoChange", "why": "技能 UI 实时刷新" },
+    { "from": "ugc-workflow-ui", "reads": "weapon.当前使用弹药ID/当前武器 + weapon.OnCurBarrelBulletChangeDelegate", "why": "弹药条/切枪栏 HUD" },
+    { "from": "ugc-workflow-item", "reads": "combat-skill.EnableSkill/DisableSkill/Slot", "why": "武器装卸时启用/禁用挂载技能" },
+    { "from": "ugc-workflow-gamemode", "reads": "combat-skill.ActivateSkill/NextStep", "why": "玩家输入绑定触发技能" },
+    { "from": "ugc-workflow-combat-skill", "reads": "monster.位置", "why": "技能选取最近敌人目标时读怪物位置" },
+    { "from": "ugc-workflow-ui", "reads": "monster.名字/血量/血量上限/移速", "why": "怪物血条 HUD + 速度显示" },
+    { "from": "ugc-workflow-ui", "reads": "gamemode.TeamScore/PlayerScore/CurrentPhaseInfo/BattleRemainSec/CaptureStates", "why": "计分板HUD/排行/结算面板（D7 Replicated链路）" },
+    { "from": "ugc-workflow-monster", "writes": "item.AddItemV2", "why": "怪物死亡掉落物品（跨域链，编排层 M7 串）", "channel": "orchestration" },
+    { "from": "ugc-workflow-ui", "reads": "item.GetItemCountV2/GetItemDefineIDsByIDV2 + item.ItemChangeDelegateV2", "why": "背包格子/货币栏/签到奖励显示" }
+  ],
+  "pending_contracts": []
+}

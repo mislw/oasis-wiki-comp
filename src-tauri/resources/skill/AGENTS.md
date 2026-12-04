@@ -18,6 +18,7 @@ If a path, current workspace, or uploaded filename contains a known project name
 - For official wiki freshness checks, run `scripts/sync_official_wiki.py --dry-run`. Run it without `--dry-run` only after the user explicitly asks to synchronize the bundled wiki, then inspect the generated diff and validate the article count and IDs.
 - For new official developer-forum material from 绿洲启妹, run `scripts/sync_official_forum.py --dry-run`. Run it without `--dry-run` only after explicit synchronization approval, then verify the author, approval state, requested thread IDs, and absence of duplicate IDs in `references/wiki/论坛经验帖_绿洲启妹.md`.
 - Read `references/task-router.md` first for UGC project work. Classify the request as project analysis, feature development, debugging/errors, MCP operation, config/balancing, UI/interaction, or project safety. Choose one primary branch and at most one secondary branch before loading detailed references.
+- For Skill design, combat Skill编排, Task/Picker/Event/Condition configuration, editor asset configuration (attribute set, DataTable, projectile, Enum/Curve factories), or "why does this break" mechanism questions, read `references/ugc-kb/IMPORTED.md` first, then only the 1-3 files it routes to. For a concrete field value, enum, or bitmask, `references/ugc-kb` field-truth wins; for official feature existence, version attribution, and official wording, the wiki snapshot wins.
 - For AI UI generation, SOURCE 文字引导, editable component extraction, layer manifests, or RedCliff UI delivery plans, read `references/cowart-ui-workflow.md`. Keep Game UI Design System as the upstream style/UI Tree gate and require explicit authorization before any UGC project mutation.
 - For a real PSD whose group/layer hierarchy must become UMG controls, read `references/cowart-ui/psd-to-umg.md`. Parse the structured PSD tree, review the normalized manifest and UI Tree, and never flatten all layers into sibling widgets.
 - The native Companion UI workflow is enabled. When the user explicitly asks to open, start, continue, or review the UI workflow or Workbench, use the native handoff and open the applicable registered page after verifying its session identity. Opening Companion or Workbench never authorizes editor writes.
@@ -57,6 +58,9 @@ If a path, current workspace, or uploaded filename contains a known project name
 ## High-Value References
 
 - `references/task-router.md`: task-intent router for project analysis, feature development, debugging/errors, MCP operations, config/balancing, UI/interaction, and project safety.
+- `references/ugc-kb/IMPORTED.md`: index and source record for the imported UGC knowledge base (Skill domain, editor write rules, mechanisms, contracts, gameplay patterns).
+- `references/ugc-kb/skills/*/knowledge/`: Skill design and editor asset configuration knowledge, with field truth, catalogs, composition rules, and pitfalls.
+- `references/ugc-kb/knowledge/mechanisms/`: cross-domain mechanism models and `gamepart/` GamePart activation notes.
 - `references/cowart-ui-workflow.md`: separate Cowart UI production category for generation, automatic canvas handoff, editable layers, component confirmation, and RedCliff delivery planning.
 - `references/cowart-ui/psd-to-umg.md`: structured PSD parsing, manifest validation, reviewed UMG hierarchy mapping, editor-write gates, and the reusable PSD-to-UI prompt.
 - `references/wiki/README.md`: wiki overview.

@@ -62,6 +62,37 @@ existing foundation
 
 Start from the authoritative data owner, not from the button.
 
+### Skill Design And Combat
+
+Use when the user designs a new skill, restructures an existing skill, asks about Task/Picker/Event/Condition fields, or asks why a skill configuration misbehaves.
+
+Trigger examples:
+
+- `做个技能` / `做个被动技能` / `蓄力技能` / `选点技能`
+- `技能编辑器怎么配`
+- `PESkillTask_*` / `Picker` / `CampFilter` / `ConsumeTime` / `LifeMode`
+- `技能挂了不触发` / `伤害不对` / `选点选不中`
+
+Read:
+
+- `references/ugc-kb/IMPORTED.md` for the index and reference conventions
+- `references/ugc-kb/skills/ugc-workflow-combat-skill/knowledge/_index.md`, then only the 1-3 files it routes to (`field-truth.md`, `composition-rules.md`, `editor-config-guide.md`, or one catalog)
+- `references/ugc-kb/skills/ugc-basic-editor-ops/knowledge/property-write-toolset.md` when writing structured properties
+- Secondary branch: `MCP Operation` for the actual editor writes
+
+Keep the main pipeline unchanged:
+
+```text
+skill type decision (direct / point-select / charge / passive)
+-> orchestration (Event / Condition / Picker / Task)
+-> field truth (field-truth.md, then editor read-back)
+-> presentation tasks with real asset references
+-> Lua binding names matching the configuration
+-> PIE verification
+```
+
+Field truth is a starting point, not the verdict: read the actual Task back before writing values.
+
 ### Debugging And Errors
 
 Use when the user reports errors, no effect, crashes, white UI, failed asset load, button does nothing, log output, or editor/MCP failures.

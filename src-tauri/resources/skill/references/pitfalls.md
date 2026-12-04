@@ -2,6 +2,19 @@
 
 Use this checklist before finalizing advice or code snippets.
 
+## Account-Ban Risk In Editor Python
+
+Symptoms:
+
+- A helper script wants to write a log file, read a local file, load a C++ module, or open a URL.
+- A snippet suggests `os.`, `io.`, `package.`, `debug.` or raw file APIs inside `ue_py`.
+
+Check:
+
+- Never `import os` / `io` / `package` / `debug` in editor Python (`ue_py`), never use C++ file interfaces, and never call `LaunchURL`. These are banned by the platform and can get the account banned on first use.
+- Use `ue.log` / `print` for logging and MCP asset tools for asset work; ask the user before any editor Python that touches the filesystem, processes, or network.
+- The same rule applies to shipped Lua: no filesystem or external URL calls at runtime.
+
 ## Server And Client Confusion
 
 Symptoms:

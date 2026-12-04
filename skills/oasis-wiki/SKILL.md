@@ -64,6 +64,8 @@ Default to normal mode. Use teaching mode only when the user explicitly asks for
 6. Follow the branch chosen by `references/task-router.md`:
    - Project analysis: `references/project-cache.md`, `references/project-planning-memory.md`, and targeted project files.
    - Feature development: `references/feature-development-flow.md`, plus `references/code-style.md` when editing or reviewing Lua.
+   - Skill design / combat Skill / editor asset config: read `references/ugc-kb/IMPORTED.md` first for the index and reference conventions, then only the 1-3 files it routes to under `references/ugc-kb/skills/ugc-workflow-combat-skill/knowledge/` (Skill编排、Task/Picker/Event/Condition、字段真值、表现层) or `references/ugc-kb/skills/ugc-basic-editor-ops/knowledge/` (属性集、数据表、抛体、属性写入形态、Enum/Curve 等工厂资产). For "why does this break" mechanism questions use `references/ugc-kb/knowledge/mechanisms/` (including `gamepart/` for `RegisterGamePart` activation). Never read a catalog in full; locate entries with `rg` by tag or Task name.
+   - Knowledge priority when sources disagree: for a concrete field value, enum, or bitmask, `references/ugc-kb` field-truth wins over wiki prose; for whether an official feature/API exists, its version attribution, and official wording, the wiki snapshot wins; mechanisms explain why behavior happens, not what the API is.
    - Debugging/errors: available logs first, then `references/pitfalls.md` and only the branch tied to the symptom.
    - Audio/BGM: `references/pitfalls.md` under `Audio Event Fires But Is Silent`, project BGM play/stop paths, and the wiki `音频`/`Wwise` entries. Separate event dispatch, bank/media load, asset import category, playback attachment, and distance attenuation before changing code.
    - MCP operation: `references/mcp-integration.md`, then either `references/mcp-ui-widget.md` or `references/mcp-datatable.md`; use both only for genuinely mixed UI+table tasks.
@@ -135,6 +137,11 @@ The current official wiki export lives in `references/wiki`; read `references/wi
 Additional distilled references:
 
 - `references/task-router.md`: task-intent router for project analysis, feature development, debugging/errors, MCP operations, config/balancing, UI/interaction, and project safety.
+- `references/ugc-kb/IMPORTED.md`: index, source, included/excluded list, local corrections, and reference conventions for the imported UGC knowledge base under `references/ugc-kb/`.
+- `references/ugc-kb/skills/ugc-workflow-combat-skill/knowledge/`: Skill design knowledge (field truth, catalogs, composition rules, scenes, presentation, Lua patterns, pitfalls).
+- `references/ugc-kb/skills/ugc-basic-editor-ops/knowledge/`: editor asset configuration knowledge (attribute set, DataTable, projectile, property-write toolset, Enum/Curve factories, write pitfalls).
+- `references/ugc-kb/knowledge/mechanisms/`: cross-domain mechanism models, including `gamepart/` GamePart registration and activation.
+- `references/ugc-kb/knowledge/contracts/`, `gameplay-patterns/`, `modules/`: entity contracts, whole-subsystem patterns, asset catalog, and RAF/ScriptModule framework notes.
 - `references/project-patterns.md`: reusable architecture and coding patterns without private project names or local paths.
 - `references/project-cache.md`: local computer cache workflow for reusing parsed information from a specific UGC project.
 - `references/project-planning-memory.md`: project-name/path routing workflow for uploaded planning docs, requirements, system details, and whole-project design memory.
