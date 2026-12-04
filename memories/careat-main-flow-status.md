@@ -1,0 +1,35 @@
+---
+name: careat-main-flow-status
+description: CarEat 主流程现状（2026-11-12 复核）+ 2026-11-17 MVP 一期方案（两关闭环、不建表、单图多区域）
+metadata:
+  node_type: memory
+  type: project
+  modified: 2026-11-30T01:21:25.603Z
+  originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
+---
+
+## 2026-11-12 复核：主流程骨架在，数值全占位
+用户要求"先做主流程，伤害/经验表格全删，等策划需求再补"，据此精简：
+- 冷启动 PIE 验证通过：主界面、吸收 RPC、加速倍率、血量刷新；`activeSkill.UIInfo.SkillUI` 运行时确实存在（PESkill_UIBP_C）。
+- 已删除：`CarLevelConfig` 72 级表、`CarGrowthRate`、`WreckBaseExp/WreckDevourRate`、`nCarLevel/nCarExp/nCarAttack`、`ApplyCarLevelAttribute` 及相关事件/OnRep。
+- 现状：`ServerRPC_AbsorbWreck` = 清空残骸 + 提示「吸收残骸 N 块」；MainUI 等级/阶级/经验/攻击/成长显示「—」；红点、亮灰态、加速、技能、血量正常。
+- 临时保留：`DemoInitWreckCount/DemoWreckInterval` 自动补给（经验球已落地，但 2026-11-24 查代码时这两个值还在 GlobalConfig）、`MainUIAreaInfo` 区段占位。
+- 工作区 `UGCmap.umap` 相对 HEAD 删过 `BP_TestMonster` 引用，地图归大哥，别乱提交。
+
+## 2026-11-17 MVP 一期方案（全文在 codex 项目缓存 planning/main-flow-mvp-plan-2026-11-17.md）
+一期闭环：第一关出生 → 打怪 → 动力核掉落飞向战车自动入包 → 点吸收升级 → 战力上涨 → 达标走进传送门 → 2 秒黑幕 → 第二关。两关，数值内联占位。
+
+关键取舍：
+- **关卡承载先走"单图多区域"**（同一 UGCmap，切关=传送玩家+启停刷怪组），但关卡数据收进 `LevelRegistry`，将来换子关卡/官方关卡流只改这一层。三方案对比见 [[ugc-level-switch-and-spawner]]。
+- 整堆刷怪官方没有现成开关，用 `LevelSpawner`（挂官方刷新点上）自己统计存活 + 全灭倒计时。
+- 动力核一期用自建计数（复用 `nPendingWreck` 思路），不走官方背包；掉落钩子用 `MobPawn.PostBeKilled`。
+- 一期不做：配置表、地图/星域 UI、副本爬塔、吞噬倍率、部位升级、3DUI 建议战力、死亡复活倒计时。
+
+7 步：①关卡骨架+HUD ②整堆刷怪+切关 ③动力核掉落飞行 ④吸收升级→战力 ⑤传送门+黑幕 ⑥两关串联+上线回第一关 ⑦(可选)地图 UI。动手前先验 5 点：刷新点能否脚本完全驱动、整堆存活统计、传送（战车+相机）是否平滑、动力核网络表现、新资源登记 ReferenceAssetList。
+
+## 2026-11-27 现状：上面 11-12 的精简结论已过时
+已经落地的：怪物血条迁赤壁 `HPBar_Small`（[[careat-monster-healthbar]]）；动力核全链路 + `MonsterDrop` 表 + `Car_Core`/`Car_Level`（[[careat-exp-orb-drop-global-message]]）；属性库三层（[[careat-attribute-library]]）；车痕 `FX_CarTireMark_Burn` + `MI_CarTireMark_Black`（[[careat-cartrail-particle-es31]]）；加速技能 `Skill_CarBoost` + 自动油门 + 车头车尾粒子（[[careat-boost-skill]]）；86 个 `CONFIG_*` 搬进 GlobalConfig；震屏全局禁用（[[careat-camera-shake-disable]]）。
+
+仍然占位/没做：成长倍率、区域剩余、`RewardID` 发放、阶级口径（0 阶 0 级 vs 示例 0 阶 1 级）、大部分数值；11-17 MVP 的关卡/整堆刷怪/传送门主流程还没开始落地。平台/头部部件构建仍注释，六炮塔暂时不出。
+
+策划口径见 [[careat-main-line-levels-2026-11]]，界面见 [[careat-main-hud-reference-spec]]。

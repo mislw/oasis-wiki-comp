@@ -1,0 +1,48 @@
+---
+name: oasis-wiki-maintenance
+description: oasis-wiki skill 维护：只维护 Claude 副本、官方链接已迁新站 path_hash、同步脚本用 uv Python
+metadata:
+  node_type: memory
+  type: reference
+  modified: 2026-11-30T01:42:46.362Z
+  originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
+---
+
+## 只维护 Claude 副本
+`C:\Users\Administrator\.claude\skills\oasis-wiki` 是唯一维护源；`C:\Users\Administrator\.codex\skills\oasis-wiki` 冻结不再同步（Claude Code 只加载 `.claude/skills`）。改完更新 Claude 副本 + 私有仓库 `mislw/oasis-wiki-comp` 的 `skills/oasis-wiki`。
+
+## 私有仓库已同步（2026-11-26）
+仓库 `D:\OasisCompanionBuild\git-sync\oasis-wiki-comp` → `https://github.com/mislw/oasis-wiki-comp.git`（私有），维护 `skills/oasis-wiki` 整目录。
+
+- 同步方法：把 `.claude/skills/oasis-wiki` 整目录覆盖到 `skills/oasis-wiki`，排除 `__pycache__` / `*.pyc`；再逐文件核对远端独有内容，别直接覆盖丢东西。
+- 2026-11-26 那次远端比本地多 2 篇（`1.39版本_官方未发布.md`、`近期版本更新.md`）和 pitfalls 的 Transform Buff 一节、mcp-integration 的 4 条 1.39 经验，都已合并进本地副本，现在两边一致（72 篇 wiki）。
+- 本地 main 和 origin/main **没有共同祖先**（远端历史被重建过）。同步提交 `9d05c29` 直接落在 origin/main 之上；本地旧线（61 提交，HEAD 8e55993）备份为分支 `old-main-20260918`。
+- 仓库里还有 3 个 worktree 分支：`codex/project-task-memory`、`dsh/official-snapshot-20261008`、`dsh/skill-token-budget-20261021`。
+- 提交信息用英文 `sync: ...`，历史提交的署名是 `Co-Authored-By: Claude`。
+
+## 私有仓库已同步（2026-11-30）
+同步提交 `60b0733`，推到 `origin/main`。这次只改了 7 个文件（AGENTS.md、SKILL.md、companion-versioning.md、feature-development-flow.md、pitfalls.md、predecessor-code-policy.md、task-router.md），内容是上周踩坑沉淀 + 音频分支 + 仓库列表刷新。
+比对技巧：仓库开了 `core.autocrlf=true`，直接 `diff -rq` 会报上百个文件"不同"（其实只是 CRLF），要加 `--strip-trailing-cr` 才看得出真实差异。
+
+同一天还做了两件事（提交 `0c5f191`、`bc4a413`）：
+
+- 三个 worktree 分支其实早都并进 main 了：`dsh/official-snapshot-20261008` 是 main 的祖先；`dsh/skill-token-budget-20261021` 的 Context Budget / `--locations-only` 脚本全在 main 里；`codex/project-task-memory` 只差一个 `tests/oasis-feature-memory.test.mjs`，已补上。这三条分支和对应 worktree（`~/.codex/worktrees/oasis-wiki-*`）已按用户要求删掉，远端本来就没有它们。以后别重复 merge 这三条。
+- 仓库里还剩两条本地分支没动：`old-main-20260918`（旧本地线的备份）、`sync/wiki-2026-11-26`（和 main 同点）。
+- 远端 `codex/publish-companion-v0.1.0`、`codex/resource-path-pitfall` 也在 2026-11-30 删了（`git push origin --delete`）。删前确认过：`resource-path-pitfall` 那条提交的正文（`Path starts with 'Asset'` 前导斜杠坑）在 main 的 pitfalls.md 里已有；另两个提交是 v0.1.0 的脚手架，早被 1.260930.1 的发布源码取代。现在远端只剩 `main`。
+- `tests/plugin-packaging.test.mjs` 要求 `src-tauri/resources/skill` 和 `skills/oasis-wiki` **逐字节一致**。这个打包副本从 1.260930.1 起就落后，是唯一挂着的红测；整目录覆盖后 `node --test "tests/*.test.mjs"` 57 项全绿。覆盖时删掉了 bundle 独有的 `references/wiki/绿洲编辑器基础内容_UGCAskQ MCP.md`，它的正文已并入 `绿洲编辑器基础内容_外部AI接入.md`。
+- 跑测试的坑：`node --test tests/` 会把目录当文件跑并报 `test at tests:1:1`，要用 glob `node --test "tests/*.test.mjs"`。
+
+## 官方链接已迁新站（2026-11-16）
+新站 `https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=<hash>` 按 path_hash 定位，不能字符串替换，要按目录路径一一对上。已完成：官网目录 337 篇全部对上，替换 63 文件 1310 条链接；约 30 个旧 ID 两站都没有，保持原样。`scripts/sync_official_wiki.py` 以后自动生成新链接，支持 `--relink-only`。私有仓库已于 2026-11-26 同步。
+
+## 跑 Python
+PATH 里没有 python/py（WindowsApps 占位符），用 uv 的解释器：
+```bash
+PYTHONIOENCODING=utf-8 "/c/Users/Administrator/.local/bin/python3.12.exe" scripts/sync_official_wiki.py --dry-run
+```
+不设 `PYTHONIOENCODING` 中文输出是 GBK 乱码；`-I` 会忽略该变量，需要 UTF-8 时用 `-I -X utf8`。
+
+## Companion 已卸载（2026-11-30）
+Oasis Companion（`D:\oasis\oasis-companion.exe`）最后一次实际 Workbench 使用是 2026-10-20，之后只随开机自启在后台跑；用户确认卸载。已静默卸载 MSI（`{A9EB4BD6-DB9D-464E-8806-B39BFCDCF063}`），清掉 `D:\oasis`、`AppData\Local\com.oasiswiki.companion` 和 Run 自启项。`scripts/check_companion_skill_versions.py` 现在返回 `status=blocked` + `Oasis Companion executable was not found`，这是预期状态，不代表 Skill 坏了；要恢复 Companion/Workbench 交付得重新安装。`~/.codex/ui-workbenches` 里的旧会话和 `~/.codex/skills/oasis-wiki` 没动。
+
+相关 [[oasis-context-locations]]、[[oasis-wiki-ui-pipeline-codex-only]]。
