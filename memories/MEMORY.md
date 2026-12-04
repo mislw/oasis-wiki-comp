@@ -1,7 +1,7 @@
 # 记忆索引
 
 ## 用户与工作方式
-- [User: 项目负责人](user-luo-jiawei.md) — 用户身份，git 用户 owner，CarEat 当前主项目 + RedCliff 主力 + StealItemV2 主导
+- [User: 项目负责人](user-profile.md) — 用户身份，git 用户 owner，CarEat 当前主项目 + RedCliff 主力 + StealItemV2 主导
 - [回复一律用中文](reply-in-chinese.md) — 用户看不懂英文，正文和 wrap_up 都写中文
 - [责任边界：只管自己的模块](responsibility-boundary-own-only.md) — 别人的报错不建任务、不修；前辈代码只做最小改动
 - [掉落统一走 DropItemMgr](ugc-drop-unified-pattern.md) — 前辈惯例：DropItemMgr + DropItemConfig 两个文件，不按来源拆模块
