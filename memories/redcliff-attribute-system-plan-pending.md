@@ -14,4 +14,4 @@ metadata:
 
 **Why:** 这是唯一一次把 42 条属性怎么落地的完整梳理，只存在于对话里；不沉淀会重复调研，也容易被误当成已实施方案。
 
-**How to apply:** 用户再提属性/乘区/词条需求时，先读缓存里的规划文件并确认是否采纳；涉及 `HeroDamageCalculator` 的 `tbJobAttributePrefix` 0/1 疑似对调，需先与 HeQirui 确认。相关 [[oasis-context-locations]]、[[user-luo-jiawei]]。
+**How to apply:** 用户再提属性/乘区/词条需求时，先读缓存里的规划文件并确认是否采纳；涉及 `HeroDamageCalculator` 的 `tbJobAttributePrefix` 0/1 疑似对调，需先与 HeQirui 确认。相关 [[oasis-context-locations]]、[[user-profile]]。

@@ -1,10 +1,10 @@
 ---
 name: careat-main-flow-status
-description: CarEat 主流程现状（2026-11-12 复核）+ 2026-11-17 MVP 一期方案（两关闭环、不建表、单图多区域）
+description: CarEat 主流程现状（2026-12-04：炮塔/车模型已铺开，关卡主流程未开工）+ 2026-11-17 MVP 一期方案
 metadata:
   node_type: memory
   type: project
-  modified: 2026-11-30T01:21:25.603Z
+  modified: 2026-12-04T10:22:42.291Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -30,6 +30,17 @@ metadata:
 ## 2026-11-27 现状：上面 11-12 的精简结论已过时
 已经落地的：怪物血条迁赤壁 `HPBar_Small`（[[careat-monster-healthbar]]）；动力核全链路 + `MonsterDrop` 表 + `Car_Core`/`Car_Level`（[[careat-exp-orb-drop-global-message]]）；属性库三层（[[careat-attribute-library]]）；车痕 `FX_CarTireMark_Burn` + `MI_CarTireMark_Black`（[[careat-cartrail-particle-es31]]）；加速技能 `Skill_CarBoost` + 自动油门 + 车头车尾粒子（[[careat-boost-skill]]）；86 个 `CONFIG_*` 搬进 GlobalConfig；震屏全局禁用（[[careat-camera-shake-disable]]）。
 
-仍然占位/没做：成长倍率、区域剩余、`RewardID` 发放、阶级口径（0 阶 0 级 vs 示例 0 阶 1 级）、大部分数值；11-17 MVP 的关卡/整堆刷怪/传送门主流程还没开始落地。平台/头部部件构建仍注释，六炮塔暂时不出。
+仍然占位/没做：成长倍率、区域剩余、`RewardID` 发放、阶级口径（0 阶 0 级 vs 示例 0 阶 1 级）、大部分数值；11-17 MVP 的关卡/整堆刷怪/传送门主流程还没开始落地。（这段是 11-27 快照，炮塔部分已被下面 12-04 一节取代。）
+
+## 2026-12-04 现状：这一周全在炮塔和车模型上，关卡主流程仍没动
+已落地：
+- 炮塔 UI 两版（11-30 初版 `89d06c42f` + 绑定 `82c67fb17`；12-01 装备展示界面 `953aa0fdd`，含 SceneCapture 转台）。装配/卸下、档位、卡片、炮位图标都通了，细节见 [[careat-turret-add-type-sop]]、[[careat-turret-showcase-scenecapture]]。
+- 车模型换皮卡 + 炮塔挂点重配（12-01 `578a371a5`），车型参数抽成 `CarModelConfig`（12-02），见 [[careat-car-model-config]]。
+- 胶囊半高压到 240 修好「怪不攻击 / 寻路投不上网格」（12-02 `34ee8c0ff`）；车体碾压恢复、改按攻击力 × 50%（12-03 `2a8027990`），见 [[careat-car-movement-and-collision]]。
+- 经验球改成停留时间到后不限距离飞向战车（12-03，不再要求进磁吸半径），见 [[careat-exp-orb-drop-global-message]]。
+- 炮塔种类：1 炮塔 / 2 哨兵塔 / 3 喷火塔已落地（12-03 `64a815ca7`、12-04 `3d4beb3a4`，含车顶主炮 `d9808f953`）；4 闪电只做了「塔=技能」原型，未挂塔、未 PIE，见 [[careat-turret-lightning-skill]]；5 火箭 / 6 冰能 / 7 激光没开始。4~7 的四个前置卡点（卡片上限 5、库存只到 5、360°/120° 射界被炮位 60° 优先规则卡死、专属参数分散）写在 [[careat-turret-add-type-sop]]。
+- 炮塔改「一塔一蓝图 + 公共基类」方案 12-04 定案但没开工，见 [[careat-turret-base-class-plan]]。
+
+仍然占位/没做：11-17 MVP 的关卡骨架、整堆刷怪、传送门、黑幕切关、成长倍率、奖励发放一律没开始；策划要继续推主流程时从这里接。
 
 策划口径见 [[careat-main-line-levels-2026-11]]，界面见 [[careat-main-hud-reference-spec]]。

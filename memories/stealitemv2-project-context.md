@@ -1,6 +1,6 @@
 ---
 name: stealitemv2-project-context
-description: StealItemV2（偷鸡2/启灵）项目背景 — 项目负责人主导、与黄哥(Huangyingxin)共同开发，含仓库结构、核心系统地图
+description: StealItemV2（偷鸡2/启灵）项目背景 — 用户主导、与黄哥(Huangyingxin)共同开发，含仓库结构、核心系统地图
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,7 @@ metadata:
   modified: 2026-10-26T00:43:09.066Z
 ---
 
-StealItemV2 = 「偷鸡2」，正式游戏名**【幻影偷鸡手：启灵】**，版本/提交前缀用【启灵】（仙侠换皮，关键词：御剑飞行、剑丸、灵俑、灵兽、仙值）。数值策划案是腾讯文档《幻影偷鸡手：启灵》数值文档V1（9 个页签：灵兽数值、轮回数值、中央区、商业化、开服活动-山海开阁庆典、共互区概率、参数与概率、异变数值、离线收益）。用户（项目负责人）主导，与**黄哥 = Huangyingxin**（3374942186@qq.com）共同开发；StealItemV2 目录提交统计：owner 104 次、Huangyingxin 90 次，其余为美术/地图（ShaoSheng、fugui、yeda）。
+StealItemV2 = 「偷鸡2」，正式游戏名**【幻影偷鸡手：启灵】**，版本/提交前缀用【启灵】（仙侠换皮，关键词：御剑飞行、剑丸、灵俑、灵兽、仙值）。数值策划案是腾讯文档《幻影偷鸡手：启灵》数值文档V1（9 个页签：灵兽数值、轮回数值、中央区、商业化、开服活动-山海开阁庆典、共互区概率、参数与概率、异变数值、离线收益）。用户主导，与**黄哥 = Huangyingxin**（3374942186@qq.com）共同开发；StealItemV2 目录提交统计：owner 104 次、Huangyingxin 90 次，其余为美术/地图（ShaoSheng、fugui、yeda）。
 
 - 2026-08-25 由 Huangyingxin 从 StealItem（偷鸡1）复制而来，随后演化为启灵版本。
 - 仓库根是 **UGCProjects 单体大仓**（不是 StealItemV2 自身）：`D:\WeGameApps\rail_apps\OasisEraEditor(2001776)\ShadowTrackerExtra\UGCProjects`，master 上混有【星穹】StarFleet、【赤壁】RedCliff、【御剑夺宝】(=Godbeast 目录，复用偷鸡2资源，另一个项目) 等提交，看 git log 必须按路径过滤。
@@ -25,4 +25,4 @@ StealItemV2 = 「偷鸡2」，正式游戏名**【幻影偷鸡手：启灵】**�
 
 当前状态（2026-10-23 核对）：StealItemV2 最近提交 2026-10-14 黄哥（商城UI替换、质量→重量、图片压缩）；10 月用户主要在赤壁/星穹。当天编辑器自行批量重存了 391 个 uasset + UGCmap.umap + Thumbnail.png（.ugcproj 1.38.12.15918 → 15924），随后整批提交为 `023698995` 并推送；同日按数值文档校正灵兽模型/材质，提交 `b7c93952f` 并推送。1029/1051 未解决，`Table_Rebirth` 整表仍待重导。
 
-2026-10-23 核对新版《我在山海当阁主》数值表：灵兽 56 行名称/秒产/买卖价、抽奖池/保底、异变概率、任务表门槛已对齐；但 Table_Rebirth 仍是旧 10% 经济（CostCoins 55/56、GetCoins 56/56、CoinMultiple 56/56、NeedStealTimes 54/56 不一致，槽位多为 27 而非 24），共护概率（当前 5 秒/8% 固定判定 vs 新表每秒概率）、离线收益、轮回砂材料、印记兑换尚未落地。在轮回表整表重导前不要先调离线/轮回材料/评级奖励，否则三套数值会打架。相关约定见 [[oasis-context-locations]]、[[user-luo-jiawei]]、[[git-workflow-rules]]、[[ugc-stealitemv2-spirit-model-audit]]、[[ugc-stealitemv2-move-speed]]。
+2026-10-23 核对新版《我在山海当阁主》数值表：灵兽 56 行名称/秒产/买卖价、抽奖池/保底、异变概率、任务表门槛已对齐；但 Table_Rebirth 仍是旧 10% 经济（CostCoins 55/56、GetCoins 56/56、CoinMultiple 56/56、NeedStealTimes 54/56 不一致，槽位多为 27 而非 24），共护概率（当前 5 秒/8% 固定判定 vs 新表每秒概率）、离线收益、轮回砂材料、印记兑换尚未落地。在轮回表整表重导前不要先调离线/轮回材料/评级奖励，否则三套数值会打架。相关约定见 [[oasis-context-locations]]、[[user-profile]]、[[git-workflow-rules]]、[[ugc-stealitemv2-spirit-model-audit]]、[[ugc-stealitemv2-move-speed]]。

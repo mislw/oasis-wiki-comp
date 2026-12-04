@@ -1,5 +1,5 @@
 ---
-name: user-luo-jiawei
+name: user-profile
 description: 用户身份：项目负责人（git 用户 owner），RedCliff（赤壁）负责人/开发，同时主导 StealItemV2（启灵）
 metadata:
   node_type: memory

@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 149cd2ee-dee1-429b-ace2-6a2c2c3dc18d
-  modified: 2026-11-30T01:21:08.118Z
+  modified: 2026-12-04T10:21:00.798Z
 ---
 
 CarEat 加速技能 2026-11-27 从「按钮 + ServerRPC」改成独立技能。
@@ -23,6 +23,12 @@ CarEat 加速技能 2026-11-27 从「按钮 + ServerRPC」改成独立技能。
 
 **CONFIG 迁移（同日）**：`UGCPlayerPawn.lua` 顶部 86 个 `CONFIG_*` 全搬到 `GlobalConfig.lua`，按功能分 13 区（变身/驾驶/加速/碾压/模型动画/相机/场景/车痕/部件/炮塔/头部炮/动力核/主界面）。引用名一个没改，Pawn 只留一行 `require`，文件从 1253 行降到 1086 行。PIE 验证 86 个值全部读到、无 Lua 报错。
 
-**遗留**：平台部件和头部部件的 `BuildPlatformParts` / `BuildHeadParts` 调用仍被注释（`parts=0`、`turrets=0`），炮塔挂点也依赖平台，六炮塔暂时不出；是改动前就有的状态。
+**加速撞击伤害（2026-12-02 加，12-03 已停用）**：
+- `Skill_CarBoost.lua` 曾加 `StartBoostDamage`：仅服务端，每 `HIT_INTERVAL=0.1s` 把车盒内怪按 `HIT_DAMAGE=30` 打一次，同一只怪 `HIT_COOLDOWN=0.5s`；范围用 `CarRig.Get` 的实测半尺寸，**不用** Buff 的 `CarBoxWorldExtent`（那是碾压余量，Y 768 远大于车宽 562，会隔空掉血）。
+- 12-03 `2a8027990` 把 `self:StartBoostDamage()` 注释掉，改由车体碾压统一结算（攻击力 × 50%），技能不再额外扣血。函数体保留没删，要恢复只需打开那行。判怪条件里 `Monster.nSlot == nil` 排除车上炮塔（炮塔也是怪物模板）。
+
+**车体碾压公式改了口径（2026-12-03）**：`UpdateCarRam` 从「基础值 + 速度×系数，再按车体大小归一」改成「战车攻击力 × `RamDamageRatio`（50%）」，车速低于 `RamMinSpeed` 不判定。见 [[careat-car-movement-and-collision]]。
+
+**遗留**：2026-11-27 当时注释掉的平台/头部部件构建，到 12-03 已经整段删除，现在炮塔只走 `UGCPlayerPawn:UpdatePlatformTurrets`（服务端按炮位档位补建/清掉，挂了后跟车走，见 [[careat-car-model-config]]）。
 
 相关 [[careat-car-movement-and-collision]]、[[careat-chariot-parts-design]]、[[careat-main-flow-status]]。
