@@ -25,6 +25,7 @@
 - [CarEat 战斗与怪物 AI](careat-carcannon-autotarget-damage.md) — 战车炮/头部炮台/车怪/刷怪点/寻路，含炮口太高打不中；怪不追车=车原点离地 480 导航终点投不上网格
 - [CarEat 炮塔炮弹特效](careat-turret-shell-fx.md) — 飞行特效按 nTurretType 取、命中爆炸走 EffectList、炮口开火闪光 PlayMuzzleFx、SBT 命名规则
 - [CarEat 炮塔换哨兵塔模型](careat-turret-model-sbt.md) — SBT 资产表、朝向动画缺 RE、骨骼常数 0/58/47、测骨骼的正确接口
+- [CarEat 火箭塔 Type=4（待修炮管瞄准）](careat-rocket-turret-type4.md) — HJT 三档 + 12 向已接入并 PIE 验证；俯仰暂为 F/FU/FD 三档，M_barrel 可做连续俯仰，炮口骨骼只 A 档有
 - [CarEat 怪物血条](careat-monster-healthbar.md) — 迁自赤壁 HPBar_Small，资产/Lua/绑定/挂载与客户端 API 坑
 - [CarEat 经验球/动力核](careat-exp-orb-drop-global-message.md) — 击杀掉球→磁吸→背包→吞噬→升级加属性全链路，含 Car_Core/Car_Level/MonsterDrop 三张表与遗留缺口
 - [CarEat 属性库](careat-attribute-library.md) — 照赤壁三层：属性管理器只留 Attack、表配 car_atk 短名、Lua 映射表翻引擎 key
