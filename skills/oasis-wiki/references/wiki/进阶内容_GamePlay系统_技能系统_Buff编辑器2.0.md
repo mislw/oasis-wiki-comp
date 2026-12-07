@@ -491,9 +491,9 @@ end
 
 > 文档ID: 20087 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=0Y0pURs-)
 
-> 更新: 2026-02-12 10:47:02
+> 新增: 2026-11-30 17:41:02
 
-**涉及API/标识符:** `AddBuffByClass`, `AddBuffByClass:~:text=UPersistEffectBuff-,AddBuffByClass,-(AActorTargetActor`, `Buff`, `UGCGameSystem.GetUGCResourcesFullPath`, `UGCObjectUtility.LoadClass`, `UGCPersistEffectSystem`, `UGCPersistEffectSystem.AddBuffByClass`, `UGCPlayerController`, `UPersistEffectBuff`
+**涉及API/标识符:** `AddBuffByClass`, `AddBuffByClass:~:text=UPersistEffectBuff-,AddBuffByClass,-(AActorTargetActor`, `Buff`, `UGCGameSystem.GetUGCResourcesFullPath`, `UGCObjectUtility.LoadClass`, `UGCPersistEffectSystem`, `UGCPersistEffectSystem.AddBuffByClass`, `UGCPlayerController`, `UPersistEffectBuff`, `UPersistEffectBuff:~:text=bool-,IsBuffEnable,-(`, `UPersistEffectBuff:~:text=void-,SetBuffEnable,-(boolIsEnable`, `UPersistEffectBuff:~:text=void-,TriggerAllLayer,-(`
 
 # Buff编辑器
 
@@ -766,6 +766,33 @@ Buff编辑器预置了一批动作Action，各动作配置属性不同，可参�
 
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/zfM5Timage.png)
 
+----
+
+#### Buff失效状态
+
+|函数名|函数类型|函数功能范围|
+|-|-|-|
+|[SetBuffEnable](https://developer.gp.qq.com/api/#/searchContent/UPersistEffectBuff?classDetailShow=true&path=class%2Fdetail%2FOthers%2FUPersistEffectBuff.json&isSelect=1&apiEnc=%5B%22%E7%B1%BB%22%5D&apiLabel=UPersistEffectBuff:~:text=void-,SetBuffEnable,-(boolIsEnable))|成员函数|Buff 会立即移除其当前生效的全部效果，包括：回滚所有临时修改的属性，并清除由其生命周期托管的所有特效与音效|
+|[IsBuffEnable](https://developer.gp.qq.com/api/#/searchContent/UPersistEffectBuff?classDetailShow=true&path=class%2Fdetail%2FOthers%2FUPersistEffectBuff.json&isSelect=1&apiEnc=%5B%22%E7%B1%BB%22%5D&apiLabel=UPersistEffectBuff:~:text=bool-,IsBuffEnable,-())|成员函数|Buff会重新触发所有效果，与客户端和DS共同调用一次Buff的[TriggerAllLayer](https://developer.gp.qq.com/api/#/searchContent/UPersistEffectBuff?classDetailShow=true&path=class%2Fdetail%2FOthers%2FUPersistEffectBuff.json&isSelect=1&apiEnc=%5B%22%E7%B1%BB%22%5D&apiLabel=UPersistEffectBuff:~:text=void-,TriggerAllLayer,-())的逻辑一致。|
+
+
+---
+
+#### UnApply后实例化处理策略
+
+![屏幕截图 2026-11-19 153159.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/iE2bJ%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-11-19%20153159.png)
+
+在卸载技能后如何处理该技能。​
+
+- **销毁实例**​：直接销毁，不缓存已有数据（CD、技能等级等），不会进行还原，使用的全新的实例数据。​
+- **缓存实例**​：会缓存当前技能实例的实例数据（CD、技能等级），并在下次添加时进行还原。​
+- **缓存并在复活时自动恢复**​：会缓存当前技能实例的实例数据（CD、技能等级），且角色复活时，还会自动重新添加该技能。
+
+<br>
+
+---
+
+
 <br>
 
 ## 使用Buff
@@ -790,6 +817,7 @@ Buff可以随技能触发激活，也可以在脚本中调用API动态给对象�
 local BuffTarget = self:GetPlayerCharacterSafety()
 local BuffClass = UGCObjectUtility.LoadClass(UGCGameSystem.GetUGCResourcesFullPath('Asset/Blueprint/Prefabs/Buffs/TickBomb.TickBomb_C'));
 UGCPersistEffectSystem.AddBuffByClass(BuffTarget, BuffClass)
+
 ```
 
 ---

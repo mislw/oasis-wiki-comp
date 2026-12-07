@@ -1,6 +1,6 @@
 # 进阶内容/GamePlay系统/角色系统
 
-> 官方知识库同步分类，共 7 篇文章
+> 官方知识库同步分类，共 11 篇文章
 
 ---
 
@@ -141,6 +141,38 @@ end
 
 该代码在开始游戏的时候，在服务器端，设置了移动速度总系数为3。<br>
 4.对游戏进行调试，你会发现你的角色现在移动速度比平时快了很多。
+
+---
+
+## 濒死救援设置
+
+> 文档路径: 进阶内容 > GamePlay系统 > 角色系统 > 濒死救援设置
+
+> 文档ID: 20516 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=VEk08caL)
+
+> 新增: 2026-12-01 11:17:47
+
+# 濒死救援设置
+
+可以在玩法通用设置里，找到濒死救援相关得配置项。
+<br>
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/NX97Uimage.png)
+<br>
+![image (1).png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/dRG8Cimage%20(1).png)
+
+## 配置项说明
+
+| 面板显示名 | 默认值 | 说明 |
+| --- | --- | --- |
+| 救援是否会被打断 | true | 勾选后，若救援角色的移动距离超过【可移动距离】，救援会被打断。 |
+| 可移动距离 | 120.0 | 救援期间角色允许移动的最大距离。仅在勾选【救援是否会被打断】时生效。 |
+| 救援检测区半径 | 200.0| 救援检测扇形区域的半径。区域内有需要救援的队友时，会显示救援图标。 |
+| 救援检测区域角度 | 120.0| 救援检测扇形区域的角度。 |
+| 救援检测区域偏移 | 0.0 | 救援检测扇形区域相对于角色的位置偏移。 |
+| 是否允许自救 | false | 勾选后，玩家进入濒死状态即可自救。 |
+| 濒死无敌时间 |2.0 | 角色进入濒死状态后的无敌持续时间。 |
+| 濒死呼吸值归零时间 | 20.0| 角色进入濒死状态后，在未受到攻击的情况下，呼吸值自动降至 0 所需的时间。 |
+| 救援成功回复血量 | 常数[ 0.0 ] | 救援成功后，被救援角色恢复的血量。【可设置为：常数 、公式计算、lua方法】 |
 
 ---
 
@@ -1018,6 +1050,677 @@ return MyStartManager;
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/gbLtVimage.png)
 
 ![企业微信截图_1686711975945.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/%E4%BC%81%E4%B8%9A%E5%BE%AE%E4%BF%A1%E6%88%AA%E5%9B%BE_1686711975945.png)
+
+---
+
+## 角色操作预设编辑器
+
+> 文档路径: 进阶内容 > GamePlay系统 > 角色系统 > 角色操作预设编辑器
+
+> 文档ID: 20510 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=KeBd8-3z)
+
+> 新增: 2026-12-01 11:17:39
+
+**涉及API/标识符:** `UGCMathUtility.AddVector`, `UGCMathUtility.ClampVectorSize`, `UGCMathUtility.DotVector`, `UGCMathUtility.FClamp`, `UGCMathUtility.MakeRotFromX`, `UGCMathUtility.MakeVector`, `UGCMathUtility.MultiplyVector`, `UGCMathUtility.Normal`, `UGCMathUtility.SubtractVector`, `UGCMathUtility.VSize`
+
+# 角色操作预设编辑器
+
+## 功能用途
+
+用于灵活定制游戏内的移动、相机规则，通过配置该预设里的参数，可灵活配置出俯视角、横板等不同品类游戏的移动、相机逻辑，除此以外可以用来实现一些特殊的移动模式，如飞行、滑翔等；启用一个新的操作预设，意味着将覆盖和平原本的移动、相机逻辑，启用操作预设配置的移动、相机逻辑。
+
+## UI配置
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/fxsU3image.png)
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/XNurSimage.png)
+MainUIClass：启用该操作预设会加载的WidgetLayout，当操作预设失效后还原。
+
+## 移动配置
+
+在角色编辑器中创建预设
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/ztXxXimage.png)
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/jt6npimage.png)
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/N6lk7image.png)
+前后/左右/上下输入Tag：代表移动输入从哪个输入中获取值，通常情况下不需要配置，直接复用即可。
+
+移动模式：和平默认移动/自定义Flying/自定义locomotion。和平默认移动：获取到移动输入后，按照和平默认的规则计算速度并进行移动。自定义Flying/自定义Locomotion：即和平默认移动规则不会生效，需要在代码里自己获取到移动输入，并计算返回最终速度，后文将详细介绍如何进行自定义移动。
+
+移动朝向模式：朝向观察方向/朝向运动方向（不带俯仰）/朝向运动方向（带俯仰）/自定义朝向。**朝向观察方向**：在移动的过程中，角色的朝向始终朝向相机方向。**朝向运动方向（不带俯仰）**：在移动的过程中，角色的朝向会逐渐朝向移动方向，但会忽略移动方向的Z轴分量。**朝向运动方向（带俯仰）**：在移动的过程中，角色的朝向会逐渐朝向移动方向，但会考虑移动方向的Z轴分量。**自定义朝向**：默认不会有任何规则影响角色朝向，需要在代码里自己根据规则计算角色朝向并调用接口进行改变。
+
+转向插值速度：在朝向运动方向（不带俯仰）/朝向运动方向（带俯仰）两种模式下，朝向不是瞬间转向移动方向的，而是会进行插值逐渐转向目标朝向，该速度配置即为插值速度。
+
+**是否启用（站/蹲/趴）**：仅针对和平默认移动生效。该配置决定在默认移动逻辑下，是否要启用对应的移动行为，但需要注意的是，该配置项不会屏蔽UI，如果需要屏蔽UI，还是需要配置WidgetLayout进行屏蔽。
+
+**基础移动速度（站/蹲/趴）**：仅针对和平默认移动生效。该配置决定在对应不同状态下，其最大能达到的移动速度是多少。
+
+**可行走地面角度（站/蹲/趴）**：仅针对和平默认移动生效。该配置决定在对应不同状态下，最大能爬多大角度的坡。
+
+**最大步高（站/蹲/趴）**:仅针对和平默认移动生效。该配置决定在对应不同状态下，最大能跨越多大高度的台阶。
+
+**是否启用跳跃**：是否要启用跳跃行为，但需要注意的是，该配置项不会屏蔽UI，如果需要屏蔽UI，还是需要配置WidgetLayout进行屏蔽。
+
+**跳跃速度**：跳跃的速度是多少
+
+**最大连跳次数**：最多允许起跳多少次。
+
+
+## 相机配置
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/DUdIdimage.png)
+
+**是否插值混合相机参数**：切换至该角色操作预设的相机参数时，是否进行插值
+
+**插值速度**：插值相机参数的速度
+
+**混合曲线**：若配置了混合曲线，则使用混合曲线进行插值，插值速度不会生效
+
+**目标臂长**：相机摇臂的长度
+
+**摇臂旋转**：相机摇臂的旋转值
+
+**使用控制旋转**：相机是否使用控制旋转，若使用，则滑屏输入可以影响相机旋转，否则，不论怎么滑屏，相机不会跟随旋转
+
+**旋转继承控制**：相机的旋转哪几个轴需要继承Pawn Rotation。仅当使用控制旋转为False时生效，这代表着，相机哪些轴的旋转需要使用来自角色的旋转。
+
+**Socket偏移**：相机摇臂Socket位置的额外偏移（该值是一个叠加值，需要加上和平的默认基础值（0，25，0））
+
+**目标偏移**：相机摇臂目标位置的额外偏移（该值是一个叠加值，需要加上和平的默认基础值（0，0，178））
+
+**启用碰撞检测**：启用碰撞检测后，场景内物体的碰撞若配置了阻挡Camera通道，则相机被对应物体阻挡后，相机会自动拉近至碰撞点之前
+
+**启用位置延迟**：摄像机是否开启位置延迟，若开启，跟随目标位置发生移动时，相机不会立刻跟随，而是会延迟一段时间后跟随。
+
+**位置延迟速度**：启用位置延迟的情况下，该配置生效，代表位置延迟的跟随速度
+
+**启用旋转延迟**：摄像机是否开启旋转延迟，若开启，滑屏输入进行旋转时，相机不会立刻跟随，而是会延迟一段时间后跟随。
+
+**旋转延迟速度**：启用旋转延迟的情况下，该配置生效，代表旋转延迟的跟随速度
+
+**投射模式**：透视/正交。相机的投射模式使用透视还是正交，正交模式下，场景里的物体渲染不会有透视效果。
+
+**附加FOV偏移**：透视模式下，该操作预设的额外FOV（该值是一个叠加值，需要加上和平的默认基础值80）
+
+**正交宽度**：正交模式下，相机视口的宽度
+
+**正交近裁剪面**：正交模式下，相机的近裁剪面
+
+**正交远裁剪面**：正交模式下，相机的远裁剪面
+
+**启用摄像机透视**：是否启用摄像机遮挡透视效果。若启用，场景内物体如果遮挡了相机和玩家，且该物体的ActorTag配置了CameraTransparent，则此时玩家会处于透视效果的状态。
+
+**相机透视颜色**：玩家处于透视效果状态时，透视的颜色是怎样的。
+
+**摇臂X轴旋转限制**：摇臂X轴旋转的角度限制。
+
+**摇臂Y轴旋转限制**：摇臂Y轴旋转的角度限制。
+
+**摇臂Z轴旋转限制**：摇臂Z轴旋转的角度限制。
+
+## 自定义移动/朝向规则
+
+首先我们要理解底层由输入到最终速度的全管线流程——
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/rn1miimage.png)
+**自定义移动**：如果需要自定义移动规则，则需要用到两个很重要的重载函数，CalcMoveInput_BP(RawInput)和CalcVelocity_BP(Context)，前者将移动输入处理成实际的加速度，后者将加速度结合当前速度，处理成当前最终的移动速度。而前面移动模式里选项的和平默认移动本质也相当于CalcVelocity_BP中一种自带的速度计算规则，即如果使用了和平默认移动，会根据自带的计算规则计算前一步产生的加速度得到最终速度，而自定义Flying和自定义Locomotion则默认没有实现，需要自己在函数中写。自定义Flying和自定义Locomotion又稍有区别，即自定义Flying不会受到重力的影响，而自定义Locomotion则会。
+
+**自定义朝向**：若移动朝向模式，使用了自定义朝向模式，则需要在代码里调用接口来设置朝向。
+
+```lua
+-- TargetRotation 代表目标朝向，InterpSpeed代表插值速度，InterpSpeed可不传，不传的情况下则朝向设置没有插值效果，直接设置
+-- TargetRotation FRotator
+-- InterpSpeed FRotator
+self:SetTargetRotation(TargetRotation, InterpSpeed)
+```
+
+下面我们以两个模板案例来讲解如何自定义移动逻辑。
+
+### 一、飞行
+
+实现效果简单描述：使用左摇杆进行移动，往前/后则朝相机方向移动（有俯仰角），往左/右则朝相机正交方向移动（有俯仰角），其次有额外按钮点击后可以在Z轴直上直下。
+
+首先移动模式需要使用自定义**Flying模式**，其次我们实现CalcMoveInput_BP，将输入转化为加速度
+
+```lua
+-- 返回加速度方向
+function BP_CharacterControl_Flying:CalcMoveInput_BP(RawInput)
+    sandbox.LogNormal(string.format("[BP_CharacterControl_Flying:CalcMoveInput_BP] In -> RawInput.X:%s RawInput.Y:%s RawInput.Z: %s",
+    tostring(RawInput.X), tostring(RawInput.Y), tostring(RawInput.Z)))
+
+    local RightInput  = UGCMathUtility.MultiplyVector(self:GetOwnerControllerRightDir(false), RawInput.Y)
+    local ForwardInput = UGCMathUtility.MultiplyVector(self:GetOwnerControllerForwardDir(false), RawInput.X)
+
+    local MoveInput = UGCMathUtility.AddVector(RightInput, ForwardInput)
+
+    if  RawInput.Z ~= 0.0 then
+        MoveInput.Z = RawInput.Z
+    end
+
+    MoveInput = UGCMathUtility.Normal(MoveInput)
+
+    sandbox.LogNormal(string.format("[BP_CharacterControl_Flying:CalcMoveInput_BP] Out -> RightInput:%s ForwardInput:%s MoveInput:%s",
+        tostring(RightInput), tostring(ForwardInput), tostring(MoveInput)))
+    return MoveInput
+end
+```
+
+当输入的Z分量为0时，角色使用摇杆控制，最终的加速度方向使用输入分量的XY和Controller方向（相机方向）相乘得到；若输入的Z分量不为0，则说明玩家点击了直上直下的按钮，这是加速度只读取Z轴输入，不用摇杆输入。
+
+其次我们实现CalcVelocity_BP，根据当前是否有加速度（即当前是否有玩家输入），如果没有玩家输入，则角色要逐渐减速至0，否则，则需要逐渐加速至最大值
+
+```lua
+function BP_CharacterControl_Flying:CalcVelocity_BP(Context)
+    sandbox.LogNormal(string.format("[BP_CharacterControl_Flying:CalcVelocity_BP] In -> CurrentVelocity:%s IntentDirection:%s DeltaTime:%s Acceleration:%s MaxSpeed:%s",
+        tostring(Context.CurrentVelocity), tostring(Context.IntentDirection), tostring(Context.DeltaTime), tostring(self.Acceleration), tostring(self.MaxSpeed)))
+
+    local Result = Context.CurrentVelocity
+
+    local IntentLen = UGCMathUtility.VSize(Context.IntentDirection)
+    local DecelStep = Context.DeltaTime * self.Acceleration
+
+    if IntentLen < 1e-6 then
+        -- IntentDirection 为零：以 self.Acceleration 作为减速度，速度逐渐减小到 0（不反向）
+        local CurLen = UGCMathUtility.VSize(Result)
+        if CurLen < 1e-6 then
+            Result = Context.CurrentVelocity
+        else
+            local NewLen = UGCMathUtility.FClamp(CurLen - DecelStep, 0.0, self.MaxSpeed)
+            local CurDir = UGCMathUtility.Normal(Result)
+            Result = UGCMathUtility.MultiplyVector(CurDir, NewLen)
+        end
+    else
+        -- IntentDirection 不为零：沿该方向以 self.Acceleration 加速，逐渐逼近 MaxSpeed
+        local IntentDir = UGCMathUtility.Normal(Context.IntentDirection)
+        local IntentAccel = UGCMathUtility.MultiplyVector(IntentDir, DecelStep)
+        Result = UGCMathUtility.AddVector(Result, IntentAccel)
+        -- 限制当前速度在 IntentDir 方向上的投影不超过 MaxSpeed
+        local ProjectLen = UGCMathUtility.DotVector(Result, IntentDir)
+        if ProjectLen > self.MaxSpeed then
+            local Over = UGCMathUtility.SubtractVector(Result, UGCMathUtility.MultiplyVector(IntentDir, ProjectLen))
+            Result = UGCMathUtility.AddVector(Over, UGCMathUtility.MultiplyVector(IntentDir, self.MaxSpeed))
+        end
+    end
+
+    Result = UGCMathUtility.ClampVectorSize(Result, 0.0, self.MaxSpeed)
+
+    -- 飞行朝向规则
+    -- 取 IntentDirection 的水平分量（XY）
+    local IntentHoriz = UGCMathUtility.MakeVector(Context.IntentDirection.X, Context.IntentDirection.Y, 0.0)
+    local HorizLen = UGCMathUtility.VSize(IntentHoriz)
+    local TargetRotation
+    if HorizLen >= 1e-6 then
+        -- 水平分量不为零：目标朝向为 IntentDirection 本身（包含 Z 轴，俯仰角随上下输入变化）
+        TargetRotation = UGCMathUtility.MakeRotFromX(Context.IntentDirection)
+    else
+        -- 水平分量为零（静止或纯上下移动）：保持 Yaw，俯仰角(Pitch)逐渐插值归零
+        local CurrentForwardIgnoreZ = self:GetOwnerCharacterForwardDir(true)
+        TargetRotation = UGCMathUtility.MakeRotFromX(CurrentForwardIgnoreZ)
+    end
+    self:SetTargetRotation(TargetRotation, self.InterpSpeed)
+
+    sandbox.LogNormal(string.format("[BP_CharacterControl_Flying:CalcVelocity_BP] Out -> Result:%s TargetRotation:%s",
+        tostring(Result), tostring(TargetRotation)))
+
+    return Result
+end
+```
+
+同时在这个函数里，我们还调用了SetTargetRotation处理了角色在移动过程中的朝向规则。
+
+### 二、横版跳跃
+
+实现效果简单描述：角色不会在Y轴产生运动，只会在X轴（左右）产生移动，拖动摇杆往左前进，拖动摇杆往右后退。
+
+首先移动模式需要使用**和平默认移动**。这是因为在这种操作模式下，我们本质上也不需要修改和平原本的速度计算规则，只需要修改从输入到加速度的计算规则。我们实现CalcMoveInput_BP
+
+```lua
+function BP_CharacterControl_HorizontalJump:CalcMoveInput_BP(RawInput)
+    local ForwardInput = UGCMathUtility.MultiplyVector(self.ProjectForwardDir, RawInput.Y)
+    ForwardInput = UGCMathUtility.Normal(ForwardInput)
+
+    -- 有 Y 轴输入时，将朝向设置为速度方向
+    if math.abs(RawInput.Y) > 0.0 then
+        local TargetRotation = UGCMathUtility.MakeRotFromX(ForwardInput)
+        self:SetTargetRotation(TargetRotation)
+    end
+
+    return ForwardInput
+end
+```
+
+就像这样，因为我们只使用了RawInput.Y，即摇杆的左右输入，并且返回的加速度也是在输入在固定方向上的乘积，所以最终产生的移动方向（根据加速度计算）也只会是该方向上。同时这个函数里也同样调用SetTargetRotation处理了朝向，其规则也很简单，如果有输入，就把朝向强行设置到和输入方向一致的那一边。
+
+## 其余有用函数/事件
+
+### 类函数
+
+```lua
+-- 获取到控制的角色
+self:GetControlledCharacter()
+--获取到控制器
+self:GetOwnerController()
+--获取到控制器的右方向，IgnoreZ返回的方向是否忽略Z轴
+self:GetOwnerControllerRightDir(IgnoreZ)
+--获取到控制器的前方向，IgnoreZ返回的方向是否忽略Z轴
+self:GetOwnerControllerForwardDir(IgnoreZ)
+--获取到角色的前方向，IgnoreZ返回的方向是否忽略Z轴
+self:GetOwnerCharacterForwardDir(IgnoreZ)
+--获取到角色的右方向，IgnoreZ返回的方向是否忽略Z轴
+self:GetOwnerCharacterRightDir(IgnoreZ)
+```
+
+### 重载函数
+
+```lua
+OnApply_BP() 当角色操作预设生效时触发
+OnUnApply_BP() 当角色操作预设失效时触发
+```
+
+### 外部生效/清空操作预设的接口
+
+首先需要获取到Controller上的CharacterManager组件
+
+```lua
+function SkillTemplate_Glide:GetCharacterManager()
+    local OwnerActor = self:GetOwnerActor()
+    local OwnerController = OwnerActor:GetController()
+    return OwnerController.BP_UGCCharacterManager
+end
+```
+
+### 其次需要调用组件的几个类函数
+
+```lua
+-- 生效一个操作预设
+CharacterManager:ApplyCharacterControl(CharacterControlClass)
+-- 清空当前生效的操作预设
+CharacterManager:UnapplyCharacterControl()
+-- 获取当前生效的操作预设实例
+CharacterManager:GetCurrentCharacterControl()
+```
+
+---
+
+## 角色预设
+
+> 文档路径: 进阶内容 > GamePlay系统 > 角色系统 > 角色预设
+
+> 文档ID: 20497 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=eucdmCJl)
+
+> 新增: 2026-11-18 15:02:11
+
+**涉及API/标识符:** `UGCPlayerControllerSystem.MountCharacterPreset`, `UGCPlayerControllerSystem.UnmountCharacterPreset`
+
+# 角色预设
+角色预设是可用于实现角色变身的系统——如果希望角色可以在游戏玩法过程中变为另外的模型，播放相应的动画；或是希望不同角色、职业具有不同的技能、初始属性差异，则都可以通过配置一个不同的角色预设来实现。并且角色预设还可以和不同的角色操作预设关联，从而实现不同的角色操作逻辑（俯视角、越肩、横板）等。
+
+## 使用流程
+1. 点击顶栏的 **角色编辑器** 进入编辑器
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/jAaBHimage.png)
+
+2. 从模板创建 **角色预设**
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/SGftuimage.png)
+
+3. 启用角色预设
+通过变身Buff配置角色预设：
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/avC5Iimage.png)
+通过API调用：
+```
+-- 启用
+-- CharacterPreset 即对应前面创建的角色预设资产，Handle即代表返回的角色预设的创建句柄，用于失效时的传入参数
+self.Handle = UGCPlayerControllerSystem.MountCharacterPreset(PlayerController, self.CharacterPreset)
+
+-- 退出
+-- 传入对应的创建句柄 可使得玩家的对应角色预设的变身效果失效
+UGCPlayerControllerSystem.UnmountCharacterPreset(PlayerController, self.Handle)
+```
+
+## 可配置参数
+### 优先级
+当玩家已经在变身状态下**再次进行变身**时，只有当新预设**优先级更高**，才会立刻生效。否则只会入栈，等待当前预设结束才会按照从高到低顺序变为下一个预设。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/NC2aLimage.png)
+
+常见操作的详细表现：
+|操作|是否触发变身|
+|-|-|
+|添加新优先级 > 当前优先级|✅ 当前预设失效 → 新预设生效|
+|添加新优先级 = 当前优先级|❌ 进入栈但不生效|
+|添加新优先级 < 当前优先级|❌ 进入栈后排不生效|
+|退出当前预设|✅ 当前预设失效 → 下一预设生效（栈不为空时）|
+|退出后续预设|❌ 直接从栈中去除预设|
+|重复退出同一个Handle|第一次返回 **true**，第二次返回 **false**|
+
+使用实例：
+
+玩家初始职业为 **预设A**，优先级较低且始终生效，并可以变身为**角色B**，优先级较高。同时Boss可以给玩家上一个Debuff，该Debuff可以使玩家变为**角色C**，优先级最高。
+那么在进入游戏后，首先生效职业角色预设A，此时变身预设栈内没有任何其余效果，可以直接生效。然后战斗过程中，玩家变身为角色B，由于B的优先级比栈顶的A优先级高，则变身成功，覆盖成功，角色预设A入栈；然后继续战斗，玩家A中了Boss的Debuff，变为角色C，由于其优先级比B还高，所以B也入栈，但其优先级比A高，所以其入栈后，抢占A的位置成为次栈顶。而当Debuff结束后，如果B的变身效果还未结束，则此时会还原为B（B还在栈内），而如果此时B的变身效果结束（B不在栈内），则此时还原为A。
+
+---
+
+### 变身类型
+支持修改变身目标的网格体与动画类型。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/kCjXximage.png)
+
+目前支持三种变身类型：
+- **Pawn**：主角。对应变身为主角骨骼的骨骼模型。
+- **Static**：静态。对应变身为静态模型。
+- **Preset**：预设。对应变身为对应非主角骨骼的骨骼模型。
+
+---
+
+### 模型
+支持在预设里配置变身后的目标网格体与位置变换。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/CaLvoimage.png)
+- **骨骼/静态网格**：配置需要变身成为的模型。
+> 注意：Pawn下只能配置为匹配主角的骨骼网格体。Preset下可配置任意骨骼网格体。Static只下只能配置静态网格体。
+- **网格相对变换**：即该变身的模型的生成位置、旋转、缩放相对Actor本身的位置、旋转、缩放的变换偏移值。
+
+---
+
+### 额外挂件模型
+支持给变身后的模型在对应骨骼部位额外挂接新的模型，以组合不同的外观效果。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/5M7tCimage.png)
+总体来说，这里的配置是一个数组，即可以添加多组不同的挂接模型，比如可以给手臂上挂一个铠甲的同时，还可以给后背挂一个披风。
+- **Socket名**：进行挂接的骨骼挂点位置。
+- **网格类型**：要挂接的网格类型。支持静态/骨骼两种。分别对应挂接不同类型的模型。
+- **相对变换**：挂接的模型，基于Socket位置旋转的相对偏移。
+> Socket名对应的骨骼Socket位置可参考Pawn骨骼树的结构:
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/TrFwjimage.png)
+
+
+---
+
+### 材质
+支持在预设里配置变身后模型的覆盖材质效果，若不配置该选项，则默认使用模型的原始材质。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/7vV1uimage.png)
+
+---
+
+### 动画
+在变身类型Pawn下支持配置动画列表，在变身类型Preset下支持配置动画蓝图（具体参考：`变身预设ABP使用`）。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/2Y4oVimage.png)
+
+- **动画槽位**：即代表要替换什么动画状态的动画
+- **动画**：代表要进行替换的动画资产。
+
+---
+
+### 碰撞类型
+支持配置变身后碰撞相关信息，应该尽量将碰撞相关形状大小，调整至和模型相接近。目前支持两种类型的碰撞配置。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/gZrKQimage.png)
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/XeXt0image.png)
+
+---
+
+### 技能组 & 初始属性集
+支持配置变身后生效的技能组，以及配置对应的初始属性。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/aiTY6image.png)
+
+- **附带技能/Buff**：该角色拥有的全部初始技能/Buff。应用时将覆盖原始玩家角色的技能，取消应用时将还原。（比如，玩家角色有AB技能，变身有CDE三个技能，则变身后携带的技能是CDE，变身结束后又会变为AB）
+- **属性修改列表**：该角色初始生效的属性修改器。其属性修改规则和属性修改系统的通用配置方式一致。
+
+---
+
+### 脚步声
+支持配置启用变身后角色站蹲趴状态下移动的脚步声。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/zXQdmimage.png)
+
+- **是否启用脚步**：若不启用，则角色在对应状态下移动，没有对应脚步声。
+- **脚步声音效**：若不配置，则角色在对应状态下的脚步声使用原本的默认音效资源，否则，则被替换为对应配置的资产。
+- **脚步声最大范围**：若不配置，则角色在对应状态下的脚步声范围维持默认值，否则，则被替换为对应配置的资产。
+
+---
+
+### 角色控制
+每一个角色预设可以关联一个角色操作预设，而其关联的角色操作预设，将决定该角色如何移动、以及相应的镜头规则。具体可参考：`角色操作预设编辑器`
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/2Acjkimage.png)
+
+---
+
+## 锁定组件
+
+> 文档路径: 进阶内容 > GamePlay系统 > 角色系统 > 锁定组件
+
+> 文档ID: 20506 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=cM24sjvw)
+
+> 新增: 2026-11-23 19:10:48
+
+**涉及API/标识符:** `UE.IsValid`, `UGCGame.SeekTargetGamePartComponent`, `UGCGameSystem.IsServer`
+
+# 锁定组件
+
+## 功能用途
+
+用于实现动作游戏中常见的锁定功能。
+![20261104-0700-03.0178387.gif](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/7KgCt20261104-0700-03.0178387.gif)
+
+### 组件使用入口
+
+在GamePart中添加锁定组件的模块。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/pBE5fimage.png)
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/YNmQzimage.png)
+
+然后创建工程下的自定义索敌组件。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/p2bleimage.png)
+
+创建好后，就代表工程下启用了索敌组件的全部功能，并可以打开对应组件编辑对应配置调整功能了。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/q9CCiimage.png)
+
+## 功能说明 & 参数释义
+
+### 一：选取
+
+组件本身将维护一个目标列表，最终将锁定优先级最高的目标，且支持外部给组件传入一个手动目标，手动目标的优先级一定大于自动选取的优先级。
+
+组件自身的选取规则将严格遵循选取——>过滤——>排序的步骤。
+
+#### 选取器
+
+组件将根据配置的选取器，选取一组Actor作为目标，比如默认提供的球形选取器。然后选取范围填2000，则代表以玩家周围20M的球形范围进行目标选取。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/LKDQHimage.png)
+对象类型：选取的目标的对象类型。
+
+#### 过滤器
+
+可以配置一组过滤器。被选取的目标会依次对每一个过滤器都进行检测，只要有一个过滤器无法满足，该目标都将被过滤，无法成为最终的目标。
+
+**朝向过滤器**：选取的目标的位置是否在角色朝向的一定夹角范围以内。如果满足配置的夹角需求则合法。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/5QIhMimage.png)
+
+**可见性过滤器**：选取的目标是否对于玩家可见（根据位置进行射线检测），如果可见则合法。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/geYN2image.png)
+
+**阵营过滤器**：选取的目标和玩家是否满足阵营关系的限制，如果满足的则合法
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/xalsIimage.png)
+
+**类型过滤器**：选取的目标是否满足对应的对象类型，如果满足则合法
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/2agXGimage.png)
+
+#### 排序器
+
+可以配置一组排序器。最终将对选取到的所有目标，根据这组排序器计算权重分，用于计算最终的目标队列的优先级。
+
+排序器的计算规则为最终得分（目标A） = 排序器1（A）* 排序器1基础分 + 排序器2（A）* 排序器2基础分。
+
+**距离排序器**：排序器系数（A） =Clamp((目标A和玩家距离 - 最小距离) / (最大距离 - 最小距离), 0 , 1)
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/HBmM6image.png)
+
+**朝向排序器**：排序器系数 （A）= （Dot(目标A位置 - 玩家位置，玩家朝向) + 1）/ 2
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/ZxwlMimage.png)
+
+### 二：锁定
+
+组件可以使得角色进入锁定状态。锁定状态下，玩家无法操作镜头，相机和角色朝向将始终面向锁定目标，且角色将根据目标进行靶向移动。
+
+是否启用：若不启用，则不会使用锁定功能，只会在组件内部选取并维护一组目标。如果不使用则无任何效果，但可以在技能或是其他系统里，获取到组件并拿到该目标然后实现后续的对应效果（比如吸附，释放技能效果等）
+
+锁定激活方式：手动激活/有目标自动激活。手动激活——需要代码里手动调API激活，才会进入锁定状态；有目标自动激活——如果组件内自动选取到了目标，且目标有效，则会直接进入锁定状态。
+
+锁定UIIcon：进入锁定状态后，会在目标的锁定部位显示一个3DUI。显示的UIIcon资产会使用该配置。
+
+锁定目标部位：进入锁定状态后，会取该骨骼部位用于计算相机朝向和位置。该配置项是一个数组。用于配置不同的锁定目标可以使用不同的锁定部位。同时锁定部位的配置支持子类匹配覆盖规则，以这里举例——testMelee是BP_UGC_GenericMobPawn_Base的子类，则如果没有testMelee的锁定部位配置时，默认用BP_UGC_GenericMobPawn_Base配置的锁定部位作为testMelee的锁定部位。如果配置testMelee的锁定部位规则（精确匹配），则还是以testMelee本身配置锁定部位为准。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/PSqgjimage.png)
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/flUfximage.png)
+注视距离：相机最终注视的位置（即注视点），在玩家和目标二者之间，并且为了优化玩家和目标之间距离大小变化带来的锁定体验，我们会让注视距离（即注视点）随玩家和目标之间的距离变大而逐渐变小；注视距离系数：注视点 - 玩家位置 / 目标位置 - 玩家位置所算得的系数，该系数为0.5，则代表注视点在两者中间，该系数为0.25，则代表注视点位于玩家位置和目标位置连线上的四分之一点处。
+
+最小注视距离系数：当目标位于最大锁定距离时，注视点将位于最小注视距离系数位置处。
+
+最大注视距离系数：当目标位于最小锁定距离时，注视点将位于最大注视距离系数位置处。
+
+相机缓动速度：当相机此时的朝向和位置，不满足锁定组件算出的目标位置和朝向时（比如切换了锁定目标，由非锁定进入了锁定），会以该速度逐渐缓动追到目标朝向和位置。该值越大，缓动速度越快。
+
+最大锁定距离：目标在该距离限制以内才能被锁定。若锁定目标超过该距离限制，则会丢失。
+
+最大锁定角度：目标在角度限制以内才能被锁定。若锁定目标超过该角度限制，则会丢失。
+
+锁定状态过滤：如果目标处于以下状态，则会丢失锁定。
+
+锁定丢失延迟：触发了锁定丢失时，会有一个延迟，不会立即触发（该值主要用于防止比如目标有时会在锁定与非锁定之间反复横跳的情况，比如疯狂在可见与不可见之间穿梭），但不建议该值过大，一般小于0.5即可，具体可根据项目情况调整，但过大一般来说手感较差。
+
+自动切换CD：当目标队列中有目标的优先级高于此时的锁定目标时，会触发锁定目标的自动切换。该CD用于控制自动切换的频率。不建议该值过小，否则实际战斗中会发现锁定目标频繁切换，体验较差。
+
+## 三种使用方式
+
+### 一：软锁定
+
+不启用锁定。但使用锁定组件的选取功能。即在战斗中，不会实际影响玩家的移动和镜头控制，但根据锁定组件选取出的目标，影响技能吸附以及施法的目标。
+
+可以在技能里拿到锁定组件，并获取到当前的锁定目标，设置技能的选取目标，从而实现两者的联动使用。示例代码：
+```lua
+function testSkill2:GetSeekTargetComponent()
+    local OwnerActor = self:GetOwnerActor()
+    local SeekTargetCompClass = LoadClass("/Script/UGCGame.SeekTargetGamePartComponent")
+    return OwnerActor:GetController():GetComponentByClass(SeekTargetCompClass)
+end
+
+function testSkill2:SetTarget()
+
+    if not UGCGameSystem.IsServer() then
+        return
+    end
+
+    print('设置目标')
+    local SeekTargetComp = self:GetSeekTargetComponent()
+    if not UE.IsValid(SeekTargetComp) then
+        print('SetTarget 失败: SeekTargetComp 无效')
+        return
+    end
+    local Target = SeekTargetComp:GetSeekTarget()
+    print('锁定目标..' .. tostring(Target))
+    if not UE.IsValid(Target) then
+        print('SetTarget 失败: 未找到锁定目标(GetSeekTarget 返回空)')
+        return
+    end
+    local Targets = {}
+    table.insert(Targets, Target)
+    self:SetSelectTargetActor(Targets)
+    print('SetTarget 成功, 目标名称 = ' .. tostring(Target))
+end
+```
+
+### 二：硬锁定、有目标自动锁定
+
+启用硬锁定。然后锁定目标使用锁定组件自动选取出来的目标，这种即为进入战斗后，周围有目标就会自动进行锁定的设计。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/KhWeOimage.png)
+使用该配置即可，但要注意调好选取规则，锁定规则等，否则容易手感不好。
+
+### 三：硬锁定、手动锁定
+
+启用硬锁定。然后锁定目标需要手动传入，并且锁定状态的开启也有玩家手动控制，这种一般需要制作一个锁定技能，在技能中选取目标并调用锁定组件的API来使用。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/GfnlUimage.png)
+锁定技能：
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/9m513image.png)
+如代码示例，获取到组件，并且调接口传入手动目标，以及设置锁定状态的激活即可。
+
+```lua
+function testLock:GetSeekTargetComponent()
+    local OwnerActor = self:GetOwnerActor()
+    local SeekTargetCompClass = LoadClass("/Script/UGCGame.SeekTargetGamePartComponent")
+    return OwnerActor:GetController():GetComponentByClass(SeekTargetCompClass)
+end
+
+function testLock:LockTarget()
+    if not UGCGameSystem.IsServer() then
+        return
+    end
+    if self.IsLock then
+        local SeekTargetComp = self:GetSeekTargetComponent()
+        if UE.IsValid(SeekTargetComp) then
+            SeekTargetComp:ClearManualTarget()
+            SeekTargetComp:DeactivateLock()
+            self.IsLock = false
+        end
+    else
+        local SeekTargetComp = self:GetSeekTargetComponent()
+        if UE.IsValid(SeekTargetComp) then
+            local TargetArrays = self:GetSelectTargetActor(EPESkillSelectTarget.E_PESKILL_PickerType_AllTarget)
+            local Target = nil
+            print('testLock:LockTarget() Set Target...........................')
+            if TargetArrays and #TargetArrays > 0 then
+                Target = TargetArrays[1]
+                print('Target is Valid..........................')
+            end
+            if UE.IsValid(Target) then
+                print("testLock:LockTarget() Target Name = " .. tostring(Target))
+                SeekTargetComp:SetManualTarget(Target)
+                SeekTargetComp:ActivateLock()
+                self.IsLock = true
+            end
+        end
+    end
+end
+```
+
+## 扩展说明
+
+允许玩家在锁定组件Lua里，扩展锁定组件的自定义选取/过滤/排序行为。
+
+### 自定义选取
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/dQv2fimage.png)
+
+选取器类型使用自定义后，即可在Lua里重载选取行为。
+
+```lua
+function BP_SeekTarget_PlayerComponent_Custom:CustomSelectTargets(SourceActor)
+  	local SelectActors = {}
+  	-- 这里写选取代码，往返回的列表里塞数据
+	return SelectActors
+end
+```
+
+### 自定义过滤
+
+过滤器中使用自定义过滤，则会调用Lua里的自定义过滤函数进行过滤
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/Mx3SVimage.png)
+
+```lua
+function BP_SeekTarget_PlayerComponent_Custom:CustomFilterTarget(SourceActor, TargetActor)
+  	-- 根据过滤规则，返回True或者False
+	return true
+end
+```
+
+### 自定义排序
+
+排序器中使用自定义，则会调用Lua里重载的自定义排序函数返回权重分
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/aaibiimage.png)
+
+```lua
+function BP_SeekTarget_PlayerComponent_Custom:CustomCalcScore(SourceActor, TargetActor)
+  	-- 根据排序规则返回权重分，但需要注意的是，返回的一定是需要归一化后的值
+  	return 1.0
+end
+```
 
 ---
 

@@ -1,6 +1,60 @@
 # 进阶内容/GamePlay系统/技能系统/技能编辑器2.0
 
-> 官方知识库同步分类，共 9 篇文章
+> 官方知识库同步分类，共 10 篇文章
+
+---
+
+## Task事件
+
+> 文档路径: 进阶内容 > GamePlay系统 > 技能系统 > 技能编辑器2.0 > Task事件
+
+> 文档ID: 20495 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=f1L4nz4R)
+
+> 新增: 2026-11-18 15:01:48
+
+**涉及API/标识符:** `SectionDetail`
+
+# Task事件
+开发者可为Task添加其支持的事件，每个事件仅与添加它的Task关联，并在该Task产生对应效果时触发。
+Task事件适用于技能Task产生的附带条件的效果，例如近战攻击命中目标后触发震屏，或抛体命中目标后为自身叠加额外攻击力。
+> 例如，在某个近战攻击Task的【Task事件】中添加命中事件后，该事件只与这个Task关联。并非所有近战攻击命中目标都会触发该事件，只有这个Task命中目标时，才会触发这里配置的命中事件。
+
+
+<br>
+
+## 创建Task事件
+1. 在技能编辑器中打开已创建的技能。
+2. 在【状态列表】中选中需要配置的技能动作。
+3. 在 SkillSequence 的 Tasks 轨道中选中需要添加事件的Task。
+
+![创建.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/eGq6B%E5%88%9B%E5%BB%BA.png)
+
+在``SectionDetail``中找到【Task事件】面板，其中会列出当前Task支持添加的事件。点击对应事件的【添加】按钮，即可创建该Task事件，并在右侧【细节（Details）】面板中显示其配置。
+
+事件添加后，对应位置会显示【跳转】和【删除】按钮：
+
+- 【跳转】：跳转到【细节（Details）】面板并显示已添加Task事件的配置。
+- 【删除】：删除已添加的Task事件。
+
+在Task事件的配置中，点击【来源Task】旁的定位按钮，可快速跳转到该事件所属的Task。
+
+![ScreenShot_2026-10-13_093820_998.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/1ttxsScreenShot_2026-10-13_093820_998.png)
+![跳转.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/nbsn9%E8%B7%B3%E8%BD%AC.png)
+
+>Task事件节点的使用方式和全局事件节点相同：[全局事件节点](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=ZbVeL7AG)
+
+<br>
+
+
+
+## 支持事件
+
+
+|任务（Tasks）| 支持事件 | 事件说明 |
+|-|-| - |
+|近战攻击|近战攻击命中事件 近战攻击击杀事件|当前Task造成的近战伤害如果命中了目标，则会触发对应事件。当前Task造成的近战伤害如果击杀了目标，则会触发对应事件。|
+|造成伤害|造成伤害击杀事件|当前Task造成伤害击杀了目标，则会触发这里的事件节点。|
+|发射抛体|发射抛体命中目标事件|当前Task发射的抛体如果命中了目标，则会触发该事件。|
 
 ---
 
@@ -609,7 +663,7 @@ end
 
 > 文档ID: 20094 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=32GLEEg7)
 
-> 新增: 2026-05-22 11:30:54 | 更新: 2026-09-23 09:47:10
+> 新增: 2026-05-22 11:30:54 | 更新: 2026-11-18 15:02:02
 
 **涉及API/标识符:** `Anim3DTransformWarpingTargetType_Custom`, `Anim3DTransformWarpingTargetType_SelectTarget`, `Anim3DTransformWarpingTargetType_SelectTransform`, `AnimListComp`, `AUniversalProjectileCore`, `CustomShakeClass`, `GenericCharacterAnim.General.SharingStateAnim.Attack`, `Input.Skill.Slot0`, `Interval`, `None`, `PawnState.SwitchPP`, `PESkillPickerBase`, `Script.Blueprint.NewLua`, `Slot0`, `SortFunction`
 
@@ -831,6 +885,9 @@ end
 	- Target：属性取值源自选取的技能目标，若选中多个目标，则分别取各目标的属性独立计算，依赖前置 **``目标选择``** 类型Task的选取结果
 - On Hurt Effect Asset：可配置 [受击资产](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=Qa3L9Rpf)，启用后伤害目标具备受击效果
 
+![ScreenShot_2026-10-13_102511_000 1 (1).png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/2qS9HScreenShot_2026-10-13_102511_000%201%20(1).png)
+造成伤害击杀事件：可以点击该按钮添加一个 [造成伤害击杀事件](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=f1L4nz4R) 。即该节点造成伤害击杀了目标，则会触发这里的事件节点。
+
 ---
 
 ### 技能Task-追踪目标
@@ -986,7 +1043,7 @@ end
 
 在指定目标位置处播放一个音效。
 
-![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/4q7IQimage.png)
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/omjwuimage.png)
 
 - 播放类型：控制该音效播放端，仅模拟端播放/仅主控端播放/模拟端和主控端均播放
 - 生成目标：该音效的生成及播放位置
@@ -994,6 +1051,8 @@ end
 	- 全部技能Target：在选中的全部目标上生成音效，依赖前置 **``目标选择``** 类型Task的选取结果
 	- 全部技能位置：在选中的全部目标点上生成音效，依赖前置 **``目标选择``** 类型Task的选取结果
 - 音效：需要播放的音效资源
+- 音量倍率：播放的音效基于原本音频文件的音量倍率，范围：[0,4]，默认为1
+- 循环播放：该音频文件是否在Task持续过程中循环播放
 
 ---
 
@@ -1312,6 +1371,10 @@ end
 
 > 顿帧效果为客户端模拟效果，不会实际影响服务器实际Sequence的执行时间，所以如果服务器上Sequence提前结束，会打断相应的顿帧效果和动画，故而不建议使用太长时间的顿帧效果，避免出现动画后摇的表现异常问题
 
+![ScreenShot_2026-10-13_102400_896 1 (1).png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/h1TGEScreenShot_2026-10-13_102400_896%201%20(1).png)
+近战命中事件：点击该按钮可添加 [近战命中事件](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=f1L4nz4R) 。即该节点造成的近战伤害如果命中了目标，则会触发对应事件。
+近战击杀事件：点击该按钮可添加 [近战击杀事件](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=f1L4nz4R) 。即该节点造成的近战伤害如果击杀了目标，则会触发对应事件。
+
 ---
 
 ### 技能Task-阶段跳转
@@ -1361,6 +1424,21 @@ end
 -- 当该Task被Trigger时调用，Trigger的间隔由Task配置的间隔决定
 function TestCustomLua:OnTrigger_BP(Delta)
 end
+```
+
+Task相关的函数和属性
+
+```lua
+-- 获取到该Task关联的Owner技能
+self:GetOwnerSkill()
+
+-- 获取到该Task的开始时间和结束时间
+local Info = self:GetTaskSectionInfo()
+local StartTime = Info.StartTime
+local EndTime = Info.EndTime
+
+-- 获取到该Task的播放速率
+self:GetPlayRate()
 ```
 
 <br>
@@ -1459,6 +1537,8 @@ end
 
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/8H09Fimage.png)
 
+![ScreenShot_2026-10-13_102432_314 1 (1).png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/T53m7ScreenShot_2026-10-13_102432_314%201%20(1).png)
+抛体命中事件：可以点击该按钮添加一个 [抛体命中事件](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=f1L4nz4R) 。该抛体Task发射的抛体如果命中了目标，则会触发该事件。
 
 ---
 
@@ -2540,7 +2620,7 @@ Entry跳转至下一阶段时，默认由技能激活事件触发，因此无需
 
 > 文档ID: 20091 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=Yg3yp6_y)
 
-> 新增: 2026-07-17 12:32:50 | 更新: 2026-09-02 13:56:44
+> 新增: 2026-07-17 12:32:50 | 更新: 2026-11-30 17:40:46
 
 **涉及API/标识符:** `Action`, `ActivateSkill`, `AddSkillByClass`, `CastSkill`, `Charge`, `EnableSkill`, `FullAction`, `GetSkillsByTag`, `GetSkillsByTag:~:text=UPersistEffectSkill[]-,GetSkillsByTag,-(AActorTargetActor`, `Indicator`, `Normal`, `PersistClientStateComponent`, `PESkill_UIBP`, `PlayerPawn`, `RemoveSkillInstance`, `Slot`, `UGCGameSystem.GetPlayerPawnByPlayerController`, `UGCMapInfoLib.GetRootLongPackagePath`, `UGCObjectUtility.LoadClass`, `UGCPersistEffectSystem`, `UGCPersistEffectSystem.AddSkillByClass`, `UGCPersistEffectSystem.RemoveSkillInstance`, `UPersistEffectSkill`
 

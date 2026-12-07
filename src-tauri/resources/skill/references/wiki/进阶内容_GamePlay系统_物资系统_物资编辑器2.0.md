@@ -1657,7 +1657,7 @@ self._cachedItemDefineID = totable(defineID)
 
 > 文档ID: 20475 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=Wfut09Mv)
 
-> 新增: 2026-09-16 14:27:35 | 更新: 2026-10-10 14:29:23
+> 新增: 2026-09-16 14:27:35 | 更新: 2026-11-23 19:10:37
 
 **涉及API/标识符:** `bIsLeft`, `BP_BackpackUIComponentV2_Custom`, `consume_ui`, `CustomizeTagList`, `false`, `Image_QualityBar`, `UE.IsValid`, `UGCGameSystem.GetLocalPlayerController`, `UGCGameSystem.GetLocalPlayerPawn`, `UGCGameSystem.NewObject`, `UGCItemSystemV2.GetBigIconTextureWithPlayerSkinV2`, `UGCItemSystemV2.GetBigIconTextureWithPlayerSkinV2ByDefineID`, `UGCItemSystemV2.GetConfigItemHandle`, `UGCItemSystemV2.GetDisplayNameBySlotName`, `UGCItemSystemV2.GetEquipmentQualityTexturePath`, `UGCItemSystemV2.GetItemDetailV2`, `UGCItemSystemV2.GetItemDetailV2ByDefineID`, `UGCItemSystemV2.GetItemIconWithPlayerSkinV2`, `UGCItemSystemV2.GetItemIconWithPlayerSkinV2ByDefineID`, `UGCItemSystemV2.GetItemNameV2`, `UGCItemSystemV2.GetItemNameV2ByDefineID`, `UGCItemSystemV2.GetItemQualityV2`, `UGCItemSystemV2.GetItemQualityV2ByDefineID`, `UGCItemSystemV2.GetQualityBarTexturePath`, `UGCItemSystemV2.GetQualityTexturePath`, `UGCObjectUtility.AsyncLoadObject`, `UGCObjectUtility.AsyncLoadObjectBySoftPath`, `UGCWeaponManagerSystem.GetCurrentWeapon`
 
@@ -1749,7 +1749,97 @@ end
 
 ---
 
-### 物品显示控件
+### 背包面板
+
+#### 背包主UI面板
+
+**全屏背包主UI面板**
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/GAy2Kimage.png)
+
+**半屏背包主UI面板**
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/LgfJOimage.png)
+
+**Lua**
+
+1. 初始化与事件绑定：
+- 收集 4 个货币条控件（默认折叠）、隐藏底部栏
+- 绑定 ReuseListSp_Backpack.OnUpdateItem（行刷新）和 5 个按钮点击：整理、打开/关闭仓库、存入/取出代币
+
+2. 上下文注入——核心入口：
+- 系统侧把一个 Context 表注入进来，含：屏型 BackpackType、数据查询函数（GetGroupDatas/GetTotalGrid/GetSortInfo/GetCoinDatas 等）、事件分发 OnEvent
+- 据此设置 self.RowNum = ROW_NUM_BY_TYPE[BackpackType] or 3（行格数真源，已改 3）
+
+3. 列表行类装配：
+- 按屏型从组件配置读行类（Widget_BackpackFullItemGroup/HalfItemGroup），异步加载后 SetItemClass 给 ReuseList，延迟一帧 ReloadList() 重建
+
+4. 列表驱动：
+- ReloadList：Reload(ceil(GetTotalGrid()/RowNum)) —— 总行数就在这里决定
+- OnUpdateItem(Widget, Idx)：逐行调 Context.GetGroupDatas(Idx, Widget.Cnt) 取该行数据，组装参数后调 Full_Row:UpdateItemData(...) 下发；行内事件经 Emit 转发回 Context
+
+5. 事件转发：
+- 整理背包直接调系统 API；其余（OpenWarehouse/ShowCoinPanel/SelectSort 等）全部以字符串事件上报给 Context 处理，面板自身不做业务逻辑
+
+6. 辅助 UI 状态：
+- 货币条渲染 SetCoinValues（最多 4 个）、仓库入口显隐 RefreshWarehouseEntry（支持 Switcher/独立按钮两种结构）、存取代币按钮态 RefreshTokenButtons、标题计数 SetTitleCount、容量变化回调 OnMaxCapacityChanged（重算行数 Reload）、防抖刷新、析构解绑
+
+**效果**
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/csKlMimage.png)
+
+<br>
+
+#### 背包格子UI模板
+
+背包格子控件用于承接背包相关的数据，如显示物品“新”、物品格子锁定、解锁货币等信息。
+
+**Lua**
+
+核心的Lua实现是背包格子的新、解锁：
+
+```lua
+---更新格子解锁状态
+---@param State EBackpackItemState @格子状态, 默认为Unlock
+function Bag_3_Grid:UpdateItemState(State)
+    self.State = State
+    if State == nil then
+        State = EBackpackItemState.Unlock
+    end
+
+    if State == EBackpackItemState.Lock then -- 格子上锁
+        if self.UGC_Common_Item_UIBP then
+            self.UGC_Common_Item_UIBP:SetVisibility(ESlateVisibility.Collapsed)
+        end
+        self.CanvasPanel_Lock:SetVisibility(ESlateVisibility.SelfHitTestInvisible)
+    else
+        -- 解锁格子
+        if self.UGC_Common_Item_UIBP then
+            self.UGC_Common_Item_UIBP:SetVisibility(ESlateVisibility.SelfHitTestInvisible)
+        end
+        self.CanvasPanel_Lock:SetVisibility(ESlateVisibility.Collapsed)
+    end
+end
+
+
+---显示 新 标记
+---@param bNew boolean @是否显示 新 标记
+function Bag_3_Grid:SetIsNewItem(bNew)
+    if bNew and self.ItemDefineID and self.ItemDefineID.TypeSpecificID > 0 then
+        self.CanvasPanel_New:SetVisibility(ESlateVisibility.SelfHitTestInvisible)
+    else
+        self.CanvasPanel_New:SetVisibility(ESlateVisibility.Collapsed)
+    end
+end
+```
+
+**效果**
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/FK7whimage.png)
+
+<br>
+
+#### 物品显示UI模板
 
 通用物品格子控件用于显示物品图标、品质背景、品质条、数量文本、耐久遮罩和配件品质点列表，以及物品拖拽起来显示的图标。
 
@@ -1846,58 +1936,29 @@ end
 
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/ImCz3image.png)
 
----
-
-### 背包格子控件
-
-背包格子控件用于承接背包相关的数据，如显示物品“新”、物品格子锁定、解锁货币等信息。
-
-**Lua**
-
-核心的Lua实现是背包格子的新、解锁：
-
-```lua
----更新格子解锁状态
----@param State EBackpackItemState @格子状态, 默认为Unlock
-function Bag_3_Grid:UpdateItemState(State)
-    self.State = State
-    if State == nil then
-        State = EBackpackItemState.Unlock
-    end
-
-    if State == EBackpackItemState.Lock then -- 格子上锁
-        if self.UGC_Common_Item_UIBP then
-            self.UGC_Common_Item_UIBP:SetVisibility(ESlateVisibility.Collapsed)
-        end
-        self.CanvasPanel_Lock:SetVisibility(ESlateVisibility.SelfHitTestInvisible)
-    else
-        -- 解锁格子
-        if self.UGC_Common_Item_UIBP then
-            self.UGC_Common_Item_UIBP:SetVisibility(ESlateVisibility.SelfHitTestInvisible)
-        end
-        self.CanvasPanel_Lock:SetVisibility(ESlateVisibility.Collapsed)
-    end
-end
-
-
----显示 新 标记
----@param bNew boolean @是否显示 新 标记
-function Bag_3_Grid:SetIsNewItem(bNew)
-    if bNew and self.ItemDefineID and self.ItemDefineID.TypeSpecificID > 0 then
-        self.CanvasPanel_New:SetVisibility(ESlateVisibility.SelfHitTestInvisible)
-    else
-        self.CanvasPanel_New:SetVisibility(ESlateVisibility.Collapsed)
-    end
-end
-```
-
-**效果**
-
-![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/FK7whimage.png)
-
 <br>
 
-### 装备面板
+#### 背包格子行UI模板
+
+**全屏背包格子行UI模板**
+
+全屏背包格子行UI模板，默认为四个物品一行：
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/DfmYSimage.png)
+
+**半屏背包格子行UI模板**
+
+全屏背包格子行UI模板，默认为两个物品一行：
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/L85kOimage.png)
+
+注意，如果需要修改背包行的个数，除了在ItemSlot 上修改覆盖宽高之外，还需要创建一个背包格子UI，将其尺寸设置为需要的尺寸：
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/Nyfinimage.png)
+
+---
+
+### 武器装备面板
 
 #### 主武器UI模板
 
@@ -2084,6 +2145,18 @@ end
 **效果**
 
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/HqIjIimage.png)
+
+<br>
+
+### 穿戴装备面板
+
+#### 身上装备UI模板
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/aUS1zimage.png)
+
+#### 身上装备槽UI模板
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/zO3lBimage.png)
 
 <br>
 
@@ -2343,6 +2416,27 @@ end
 #### 数量选择控件UI模板
 
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/N4Y5cimage.png)
+
+<br>
+
+### 仓库面板
+
+**效果**
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/632T3image.png)
+
+需要注意的是，如果要把仓库面板也改成3行，需要把仓库格子UI、仓库格子行UI都配置成同背包面板一致：
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/8uhcximage.png)
+
+**Lua**
+
+1. 初始化（Construct/LuaInit）：收集 4 个货币条（默认折叠）、绑定列表刷新与页签/整理按钮事件
+2. 行类装配（SetItemClassByConfig）：从注入上下文取行组类路径 → 异步加载 → SetItemClass + 延迟一帧重建（防同帧 Reload 失效）
+3. 数据注入（UpdateItemData）：接收 Tabs/GridDatas/Total/Capacity 等，自己算行数 Reload(ceil(Total/GroupSize))，注意 GroupSize = self.RowSize or 4 有个 4 的兜底（首帧 RowSize 未知时按 4 切片）
+4. 行数据切片（UGC_ReuseList2_Backpack_OnUpdateItem）：核心渲染——RowSize = Widget.Cnt（从行组控件取实际格数），然后 idx = Idx × GroupSize + i - 1 从全量 GridDatas 切出该行数据下发 Widget:UpdateItemData；同时定位选中物品所在行显示展开按钮，行内事件转回回调表
+5. 页签渲染（UGC_ReuseList2_tabBut_OnUpdateItem）：填页签名、按 SelectedTabID 标选中态
+6. 辅助（SetCapacity/SetCoinValues/RefreshAllButtonState）：容量计数 Use/Capacity、货币条（≤4）、选中物品变化时刷行按钮态；析构解绑
 
 <br>
 
@@ -2834,7 +2928,7 @@ V2 背包是绿洲启元专用背包系统，基于 [GP Backpack V2 Game Part](h
 
 > 文档ID: 20104 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=OAv2Lp4x)
 
-> 新增: 2026-04-24 15:29:28 | 更新: 2026-09-20 16:19:09
+> 新增: 2026-04-24 15:29:28 | 更新: 2026-11-18 15:00:43
 
 **涉及API/标识符:** `AddCellCapacity`, `AddCellCapacity:~:text=GetMaxCellCapacity-,AddCellCapacity,-AddMaxCellCapacity`, `AddMaxCellCapacity`, `AddMaxCellCapacity:~:text=AddCellCapacity-,AddMaxCellCapacity,-RemoveMaxCellCapacity`, `BackpackUIComponent`, `BP_BackpackComponentV2`, `BP_BackpackComponentV2_Custom`, `BP_BackpackUIComponentV2`, `BP_BackpackUIComponentV2_Custom`, `BP_Grid_Tag`, `CheckUseItem`, `ClickLockBackpackItem`, `DA_GameModeGeneral`, `EquipmentSlot`, `EquipmentSlot.Core.MainSlot1`, `EquipmentSlot.Core.MainSlot2`, `EquipmentSlot.Core.MeleeSlot`, `EquipmentSlot.Core.SubSlot`, `GP_BackpackV2`, `InitData`, `OpenBackPackPanel`, `OpenBackpackPanel:~:text=OpenBackpackPanelStyle-,OpenBackpackPanel,-CloseBackpackPanel`, `OpenBackpackPanelStyle`, `OpenBackpackPanelStyle:~:text=IsCurrency-,OpenBackpackPanelStyle,-OpenBackpackPanel`, `SetBackpackButtonVisible`, `SetBackpackButtonVisible:~:text=GetCustomUIWidget-,SetBackpackButtonVisible,-绿洲启元`, `UGCBackpackSystemV2`, `UGCBackpackSystemV2.AddCellCapacity`, `UGCBackpackSystemV2.GetBackpackPersistData`, `UGCBackpackSystemV2.GetItemCountV2`, `UGCBackpackSystemV2.OpenBackpackPanel`, `UGCGommonUISystem.AddDragSuccess`, `UGCItemSystemV2`, `UGCItemSystemV2.GetItemIconTextureV2`, `UGCItemSystemV2.GetItemQualityV2`, `UGCObjectUtility.AsyncLoadObjectBySoftPath`, `UGCPlayerStateSystem.GetTableDataSize`
 
@@ -3188,6 +3282,16 @@ end
 添加的自定义按钮会在内置按钮后，按自定义列表的顺序进行排列展示。
 
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/QqmmFimage.png)
+
+**客户端UI连点防护**
+
+可配置物品操作按钮触发间隔，规避连点器风险。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/cZloHimage.png)
+
+效果：
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/eblekimage.png)
 
 ---
 
