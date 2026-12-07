@@ -48,6 +48,7 @@
 - [CarEat 炮塔展示台原型](careat-turret-showcase-scenecapture.md) — SceneCapture 链路已搭，RT 里网格全黄未解；面板中间车是背景图不是捕获
 
 ## UGC 编辑器与工具链
+- [官方埋点通道规则](oasis-tlog-channel-rules.md) — SendGameTlog 仅正式服可拉数要找运营、SendPgc 仅正式服、SendGrey 仅灰度且要跑满一天；1.39 未改
 - [编辑器缓存与刷新](ugc-editor-cache-and-refresh.md) — 没有刷新缓存；DataTable 要重载+重开 PIE；打开的表页签会回写旧快照；设计器预览不刷新
 - [WBP 控件编辑](ugc-wbp-edit-via-mcp-widget-api.md) — widget_add/Canvas 布局/字体克隆/对象定位/SetProperties+SaveAssets/必须编译保存；两版 uasset 属性 diff 审查
 - [CanvasPanel 期望尺寸](ugc-umg-canvaspanel-desired-size.md) — 全屏子控件会撑大界面；label 文案变长会压旁边控件
@@ -77,6 +78,7 @@
 - [PIE 存档不跨局](pie-player-archive-no-persist.md) — 造旧档走不通；改内存存档后重跑 InitControllerInfo
 
 ## RedCliff（赤壁）
+- [埋点限流与关键事件补发](redcliff-tlog-rate-limit.md) — 官方按调用次数 100 次/分，一次 Report 占 2 次；统一 90 次预算 + 补发队列，实测 60 条放行 45
 - [龙玉充值重连后不到账](redcliff-jade-recharge-reconnect-issue.md) — PIE 六轮复现不了；UseUGCCommodity2 异步扣商品存档；线上重连后 UI 停 0
 - [装备升阶](redcliff-equip-ascension-design-2026-11.md) — 20 阶规则、已落地范围、遗留红点；字体活引用/PNG 法线导入/别动前辈页签
 - [红点梳理表对照](redcliff-reddot-spec-2026-10.md) — 16 条，我们负责 8-16；主城/粮仓已实现，剩作坊

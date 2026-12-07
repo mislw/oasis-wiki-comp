@@ -4,7 +4,7 @@ description: oasis-wiki skill 维护：只维护 Claude 副本、官方链接已
 metadata:
   node_type: memory
   type: reference
-  modified: 2026-11-30T01:42:46.362Z
+  modified: 2026-12-07T03:31:45.985Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -31,6 +31,13 @@ metadata:
 - 远端 `codex/publish-companion-v0.1.0`、`codex/resource-path-pitfall` 也在 2026-11-30 删了（`git push origin --delete`）。删前确认过：`resource-path-pitfall` 那条提交的正文（`Path starts with 'Asset'` 前导斜杠坑）在 main 的 pitfalls.md 里已有；另两个提交是 v0.1.0 的脚手架，早被 1.260930.1 的发布源码取代。现在远端只剩 `main`。
 - `tests/plugin-packaging.test.mjs` 要求 `src-tauri/resources/skill` 和 `skills/oasis-wiki` **逐字节一致**。这个打包副本从 1.260930.1 起就落后，是唯一挂着的红测；整目录覆盖后 `node --test "tests/*.test.mjs"` 57 项全绿。覆盖时删掉了 bundle 独有的 `references/wiki/绿洲编辑器基础内容_UGCAskQ MCP.md`，它的正文已并入 `绿洲编辑器基础内容_外部AI接入.md`。
 - 跑测试的坑：`node --test tests/` 会把目录当文件跑并报 `test at tests:1:1`，要用 glob `node --test "tests/*.test.mjs"`。
+
+## 私有仓库已同步（2026-12-07）
+线上目录 Version 51 / 2026-12-01 11:17 更新，350 篇（本地原来 337 篇）。同步提交 `34072f1`，`skills/oasis-wiki` 和 `src-tauri/resources/skill` 一起覆盖（排除 `__pycache__`/`*.pyc`），`node --test "tests/*.test.mjs"` 57 项全绿后推送。
+
+- 拷贝时用 tar 带 `--exclude=__pycache__`；`git status` 会因 autocrlf 把 390 个文件标成 M，`git add -A` 之后真正进暂存的只有内容变化的 42 个（两份 skill 各 21 个），别被吓到。
+- 11-11 之后新增 13 篇：源码管理、角色预设/操作预设、锁定组件、濒死救援、弱网测试、RAF 框架教程、全服存档、官方公告等。
+- **埋点文档《自定义行为统计》没动**，最后更新 2026-10-23；1.39 Release Notes 补到 `16222.1`，内容只有 bug 修复和模型资源。详见 [[oasis-tlog-channel-rules]]。
 
 ## 官方链接已迁新站（2026-11-16）
 新站 `https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=<hash>` 按 path_hash 定位，不能字符串替换，要按目录路径一一对上。已完成：官网目录 337 篇全部对上，替换 63 文件 1310 条链接；约 30 个旧 ID 两站都没有，保持原样。`scripts/sync_official_wiki.py` 以后自动生成新链接，支持 `--relink-only`。私有仓库已于 2026-11-26 同步。
