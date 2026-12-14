@@ -211,6 +211,8 @@ s.struct_add_variable(d)
 s.save_package()
 ```
 
+- Avoid underscores in field API names. Observed in a project table: a struct field created as `Att_Type` was read back as `Att` by `GetTableData`, so the Lua side never saw the intended key. Use `AttType`/`AttValue` and put the display wording in `FriendlyName`/the column header.
+
 - Remove or reorder by the variable's `VarGuid`:
 
 ```python

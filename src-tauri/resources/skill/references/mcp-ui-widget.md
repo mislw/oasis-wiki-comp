@@ -91,6 +91,9 @@ walk(root)
 
 - `ColorAndOpacity.as_dict()` gives the exact `SpecifiedColor`; `Font.Size` and `Font.FontObject` live under `Font`.
 - Designers often leave placeholder copy (`99`, `10`, duplicated rows) and static colors. Before binding dynamic text, decide whether to preserve the original Font/Color and replace only `Text`, or to restyle deliberately.
+- An `Image` with `Brush.ResourceObject == None` plus a non-zero `ColorAndOpacity` alpha renders as a solid tinted 32×32 block in the Designer; runtime `SetBrushFromTexture` hides it, but the Designer looks broken. Give reusable templates a real default brush, or set decorative images to alpha 0/collapsed.
+- `TextBlock.Font.FontObject == None` is the usual cause of Chinese showing as square boxes. Clone the Font struct from an existing Chinese TextBlock and use the project font (`/Game/UMG/Fonts/ZZGF`, typeface `Font`); assigning only `Font.Size` is not enough.
+- When a child fills its parent, slot `Bottom`/`Right` are insets. `Bottom=-24` stretches 24px past the parent; that turns a circle into an oval. Use positive insets.
 - Collapse duplicate or hidden placeholder rows that have no data source; do not leave two identical rows visible.
 - Runtime TextBlock color uses a SlateColor table, not a bare LinearColor:
 

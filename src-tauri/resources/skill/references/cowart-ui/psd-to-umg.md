@@ -27,6 +27,17 @@ Use this workflow when a real `.psd` file must be converted into a reviewable UI
 9. Before editor mutation, require the exact project-local WidgetBlueprint `load_path`, project match, frozen mapping plan, read-only MCP preflight, a backup outside the UGC project tree, and explicit authorization for this specific write.
 10. After import, compile, save, reload, and read back the WidgetTree. Compare hierarchy, bounds, Z-order, visibility, text/image types, and assets with the manifest, then visually inspect the editor result and verify behavior in PIE.
 
+## Failure Modes Seen In Practice
+
+These are real review failures from PSD-to-UMG delivery, not hypotheticals:
+
+- **Flattened icon + label.** Exporting a button's icon and its Chinese text as one PNG is wrong when the PSD has separate text and icon layers. The developer will reject it: "don't treat text + icon as one icon; if the PSD subdivides it, we need it subdivided too." Text must be a native `TextBlock` unless it is purely decorative art.
+- **Placeholder left visible.** A reusable component whose `Image` has no `Brush.ResourceObject` still draws a tinted 32×32 block in the Designer, and a `Button` draws its default style background. Give the template a real default brush and set decorative images to alpha 0/collapsed and button `DrawAs=0`; runtime binding is not an excuse for a broken Designer preview.
+- **Fill-anchor sign errors.** For a child filling its parent, `Bottom = -24` extends 24px past the parent instead of leaving a 24px strip. A 100×100 circle inside a 100×124 button becomes 100×148 and reads as an oval. Use `+24`.
+- **Missing font object.** `Font.FontObject = None` makes Chinese render as box glyphs. Clone the Font struct from an existing Chinese TextBlock and use the project font (`/Game/UMG/Fonts/ZZGF`, typeface `Font`); do not set only `Size`.
+- **Sizes forced to one design box.** Replacing each button's PSD size with a single fixed component size changes the layout; the developer will ask for the original PSD sizes back and for the component to stretch with its frame. Keep per-instance PSD size unless the approved spec says otherwise.
+- **Designer cache mistaken for a failed fix.** The parent WBP Designer can keep the old child appearance after edits; only an editor restart refreshes it. Say what level was verified (properties, Designer, PIE), not "it's fixed".
+
 ## Outputs
 
 ```text

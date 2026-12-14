@@ -165,3 +165,25 @@ Use this checklist:
 5. Is the target PlayerController/Pawn/State nil?
 6. If UI should update, did the ClientRPC run and send the `UGCEventSystem` event?
 7. If replicated data should update, is it in `GetReplicatedProperties()` and, for tables, was lazy replication triggered?
+
+## Import An Outside 3D Model As An Asset
+
+Use when the user wants an external or AI-generated model, a Blender file, or an FBX brought into the project as a `StaticMesh` with a working material.
+
+Steps:
+
+1. Measure comparable assets already in the project and set the triangle and texture budget from them.
+2. In Blender: decimate, re-UV the low poly, bake from the dense mesh (base color / roughness / metallic through Emission, normal in tangent space), and check for 0 boundary and 0 non-manifold edges.
+3. Export a geometry-only FBX. An FBX carrying a material crashed this editor on import.
+4. Import with `ue.import_asset`, let the user press the import button if the editor's own FBX options window opens, then `save_package()`.
+5. Reuse the parent material and slot names of an existing comparable mesh in the project; set `BaseColor` / `NormalMap` / `RMATexture`, set non-color textures to `srgb = False`, and write parameter arrays through the Object toolset.
+6. Reopen the asset editor to refresh the preview, capture the same crop region, and compare against the source tool's look.
+
+Key checks:
+
+- Nothing is on disk until `save_package()` is called.
+- Do not rename existing assets with `ue.rename_asset` on this build; ask the user to rename in the content browser.
+- Restore the known-good material after any test.
+
+Full detail: `references/external-model-import.md`.
+

@@ -457,6 +457,172 @@ Check:
 - Confirm the attribute exists in the attribute manager and is exported. A missing attribute returns nil/0, so `Current / Max` becomes `0/0 = nan`; every `nan > x` comparison is false and execution falls through to the 1.0 branch.
 - Check whether the damage calculation asset is actually assigned in project settings before blaming the formula.
 
+## Imported Model Renders Black Or Dark
+
+Symptoms:
+
+- An FBX/OBJ/GLB model imports fine but looks black or very dark in the editor while the source tool (Blender, the generator's preview) shows it normally.
+- Changing the material instance's `Metallic` / `Roughness` scalars does nothing.
+- An A/B test was run and the numbers were all the same.
+
+Check:
+
+- Read `references/external-model-import.md` first; it has the full import workflow.
+- The static-mesh editor preview does not rebuild after parameter or texture changes. Close and reopen the asset editor before judging anything; `post_edit_change`, `texture_update_resource`, and `redraw_all_viewports` are not enough.
+- Confirm the window state is identical between captures: maximize after reopening, verify the crop region actually contains the model, and check the two screenshots are not byte-identical before comparing numbers.
+- On the observed parent material only `RMATexture` drove the look; the instance scalars had no effect. A self-baked packed ORM texture rendered dark while the parent default `T_LinearColor_RMA` rendered correctly. The cause is unverified — do not state one.
+- After any probe or test, restore the known-good material configuration before handing the editor back.
+
+## UI Icon Thumbnail Shows Colored Stripes Or Noise
+
+Symptoms:
+
+- A 256/512 PNG icon (cut out from an AI image or screenshot) imports fine and renders correctly in game UI, but the Content Browser thumbnail shows large green/gray/red horizontal stripes or color blocks in the transparent area.
+- Exporting the same texture to TGA and compositing it over a dark background with alpha looks completely clean, which makes the asset look "inconsistent" between editor and runtime.
+- All newly imported icons in a batch show it; older project icons such as `Asset/UIresources/MainHUD/HUD_*` show a checkerboard instead.
+
+Root cause:
+
+- Default import settings are `CompressionSettings=0 (TC_Default)`, `LODGroup=0 (TEXTUREGROUP_World)`, mipmaps generated, `NeverStream=False`.
+- Mip generation runs a color-dilate pass that copies neighboring pixel colors into every `alpha=0` texel. The Content Browser thumbnail draws RGB without alpha blending, so that dilated color shows up as stripes; in UMG the Image blends by alpha, which is why the game itself still looks clean.
+- Project UI icons are imported with `CompressionSettings=7 (TC_EditorIcon)`, `MipGenSettings=13 (NoMipmaps)`, `LODGroup=16 (TEXTUREGROUP_UI)`, `NeverStream=True`, so no mip dilate happens and the thumbnail falls back to the checkerboard.
+
+Check:
+
+- Open the texture asset and read the four properties above. Any icon still on `TC_Default` / World group will show the artifact.
+- Verify with `tex.render_thumbnail().get_uncompressed_image_data()`: a correct UI texture's transparent area is a 8px `(128,128,128)/(64,64,64)` checkerboard; a broken one is flooded with a couple of solid colors.
+
+Fix:
+
+```python
+o = ue.find_asset('/Project/Asset/UIresources/Item/Icon_X.Icon_X')
+o.CompressionSettings = 7   # TC_EditorIcon
+o.MipGenSettings = 13       # NoMipmaps
+o.LODGroup = 16             # TEXTUREGROUP_UI
+o.NeverStream = True
+o.modify()
+o.save_package()
+```
+
+- Apply these four settings to every UI icon right after import; the thumbnail refreshes immediately, no editor restart needed.
+- Note the pixel byte order before doing any manual cleanup: `texture_get_source_data()` returns BGRA, not RGBA.
+- Re-importing over an existing asset pops two MessageDialogs (replace asset / replace settings). In MCP `alert_resolve` is unavailable and `PostMessage` does not reach Slate; use `SendInput` (SetForegroundWindow + SetCursorPos + mouse_event) or, when `GetReferencers` is empty, `Delete` first and then import to skip the dialogs.
+
+## New Lua File Exists On The Client But Not On The DS
+
+Symptoms:
+
+- A new `Script/Common/*.lua` works in PIE client-side but server-side logic stops: monsters ignore the car, damage never applies, `ReceiveTick` throws on the same Pawn every frame.
+- The symptom appears immediately after adding a module; `reloadlua` does not fix it and sometimes makes it worse.
+
+Check:
+
+- Search `UGCLuaBindFiles.txt` for the new file name. Client and DS do not load scripts the same way: the client can read the file from disk while the DS only loads files registered in the bind list.
+- DS log shows `LuaLoadError: file not found .../Script/Common/<Name>.lua`; the client log does not. In the same session `UGCPlayerPawn:ReceiveTick` may throw `attempt to perform arithmetic on a userdata value (local 'self')` thousands of times.
+- Do not trust `reloadlua` after a bind-list change: hot reload can break method dispatch on existing instances. Restart the whole PIE session.
+
+Fix:
+
+- Add `Script/Common/<Name>.lua` to `UGCLuaBindFiles.txt` (keep the project's ordering), save, stop PIE, and start a fresh session.
+- When "server behavior is weird but the client looks fine", grep the DS log for `LuaLoadError` before changing gameplay code.
+
+## Capsule Radii Sum Exceeds The Attack Distance
+
+Symptoms:
+
+- A melee monster keeps pushing into the vehicle and shivers back and forth instead of stopping and attacking.
+- Its attack skill loops, but damage never lands; logs show `PESkillTask_TakeDamage::Trigger - GetSelectTargetActor Num=0` / `No target actors found`.
+- The monster has no walk animation because its speed keeps dropping to 0 against the car capsule.
+
+Check:
+
+- Read the monster's blackboard/BT `AttackDistance`, then both capsule radii. Contact distance is `vehicleRadius + monsterRadius`; the monster physically cannot get closer than that.
+- Measured example: attack distance 400, vehicle capsule 500, wolf capsule 140 → closest possible 635, so the 400 threshold is unreachable. Raising the threshold to 700 made the monster stop cleanly at 635, proving the stop logic was fine.
+- Do not assume the attack skill uses the same distance. In the same test the skill still selected no target at 635, so its own target range/aggro chain is a second, separate limit.
+
+Fix:
+
+- Raise `AttackDistance` above the capsule sum, or shrink the vehicle/monster capsule.
+- If the skill still finds no target after the monster can reach its stop distance, hand the target-selection/aggro part to the monster-side owner; the vehicle side can only change capsule size and hit criteria.
+- Changing several collision behaviours at once (pass-through, push-out, deceleration) makes the result unreadable. Change one, PIE-test, then decide; expect to revert.
+
+## Mounted Part Rotates With A Suspension Bone Or Shares A Turret Socket
+
+Symptoms:
+
+- A cosmetic part attached "to the car" rotates with a wheel or moves when the suspension compresses.
+- Tuning its offset never converges; every visual guess lands in the wrong place.
+- A part overlaps a turret after the turret is installed.
+
+Check:
+
+- Find the attachment bone name and ask what that bone belongs to. Suspension/wheel bones (`hang1`, `hang5` in the observed rig) animate every frame; body mounts do not.
+- Check whether the bone is already a turret mount. In the observed CarModelConfig, `hang2/3/4` are turret sockets and `R_hang4` doubles as the rear-left turret slot.
+- Open the art blueprint and read the transform the artist already placed the model at, instead of estimating from a sibling bone. A model whose pivot is not at the panel centre cannot be aligned by eye.
+
+Fix:
+
+- Mount decorative parts on a body/root bone and copy the artist's exact bone transform (position + zero rotation) into the mount config.
+- Keep a semantic mount name (`Side_FL` that actually sits at the rear is a future bug); rename together with the level/table reference.
+- If a part must share a turret socket, add an explicit offset or move it to the mirrored socket, and note the conflict in the config comment.
+
+## UMG Component Shows A Placeholder Block, A Distorted Circle, Or Tofu Text
+
+Symptoms:
+
+- The Designer shows empty orange/beige boxes where a skill button should be, but PIE looks correct (runtime Lua overwrites the brush).
+- A circular button is squeezed into a vertical oval.
+- Chinese labels render as square boxes while numbers look fine.
+
+Check:
+
+- Empty template brush: read each `Image`'s `Brush.ResourceObject`. If it is nil and `ColorAndOpacity` has alpha, Slate draws a solid tinted rectangle at the default 32×32 size. A `Button` with default `WidgetStyle` also draws its own background; set `Normal/Hovered/Pressed/Disabled.DrawAs = 0`.
+- Fill-anchor offsets: when a child fills its parent, slot `Bottom`/`Right` are **insets**, not additions. Writing `Bottom = -24` to leave a 24px name strip extends the image 24px past the parent; on a 100×124 button the 100×100 circle becomes 100×148 and reads as an oval. Use `+24`.
+- Font: `TextBlock.Font.FontObject == None` means the engine has no font; Chinese falls back to box glyphs. Project Chinese text uses `/Game/UMG/Fonts/ZZGF` (typeface `Font`); numbers use the project's Latin font. Clone the Font struct from an existing Chinese TextBlock rather than assigning only `Size`.
+- Designer caching: a parent WBP designer can keep the old child appearance even after `close_all_asset_editors`; only restarting the editor refreshes it. Runtime is unaffected. Changing a WBP template needs a fresh PIE client to observe.
+
+Fix:
+
+- Give the reusable component safe defaults (a real background brush, decorative images alpha 0/collapsed, button DrawAs 0) so the Designer preview never shows a placeholder.
+- Verify three levels separately: property readback, reopened Designer, then PIE. A correct property readback does not prove the Designer or PIE looks right.
+
+## Parabolic Projectile Only Damages At The Landing Point
+
+Symptoms:
+
+- A cannon shell visibly flies through monsters but they take no damage; only the ground explosion damages them.
+- Direct-hit logs exist but are rare, while the explosion hits reliably.
+
+Check:
+
+- Look for `OnImpact ... ImpactedActor : <Monster>` followed by damage settlement. If direct hits do settle damage, the logic is fine and the collision volume is too small.
+- Compare the projectile collision sphere radius with the monster capsule and with the explosion radius. A small ball plus a large landing explosion biases all damage to the landing point.
+- Confirm the projectile is not in a pure ballistic mode that disables targeting: `ApplyBallistic()` style code that sets gravity and stops steering explains misses against moving targets, not missing hit detection.
+
+Fix:
+
+- Enlarge the projectile collision sphere (or add a sweep/overlap check along the path) when fly-through hits are required.
+- If the design only wants landing damage, stop describing it as a hit projectile; otherwise both the flight hit and the explosion must be tuned together.
+
+## Imported Audio Is Not The Source File
+
+Symptoms:
+
+- The user says the in-game sound "is not the one I gave you"; it is not just quieter or shorter.
+- Re-importing appears to work, then the next PIE session has no sound or the old sound again.
+
+Check:
+
+- Compare duration and byte size: `wave.open(path).getnframes() / getframerate()`. A 2.6s / 499KB source vs a 1.475s / 283KB asset means a different file was imported, not a trimmed version.
+- Compare PCM samples rather than trusting the file name: a correlation near 0 over the shorter length proves the audio is unrelated.
+- After importing and before commit, verify the tracked version with `git show <commit>:<path>` (size) — an editor reload or a pull can put the old wav back. The observed commit recorded 283,270 bytes although the session had verified 499,240 bytes.
+- Check where the event is bound: a `PESkillTask_PlaySound` on the skill asset is not the same place as the projectile blueprint; binding both plays twice.
+
+Fix:
+
+- Copy the source outside the project, remove underscores from the name, import again, and overwrite the existing event asset. The Wwise event ID can stay the same, so existing references keep working.
+- Verify bytes, duration, and a PIE playback before telling the user it is fixed. A bank reload during an old PIE session does not affect that session.
+
 ## Teaching Answer Checklist
 
 Before answering with code, make sure the answer says:

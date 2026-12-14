@@ -40,6 +40,7 @@ Treat these as strong signals:
 - Common code names: `UGCGameMode`, `UGCGameState`, `UGCPlayerController`, `UGCPlayerState`, `UGCPlayerPawn`, `UIManager`, `EventDefine`, `GlobalConfig`, `Action_*`.
 - Common APIs/patterns: `UGCGameSystem`, `UnrealNetwork`, `GetAvailableServerRPCs`, `LuaQuickFireEvent`, `UGCEventSystem`, `UGCTimerTools`, `UGCBackPackSystem`, `UGCTeamSystem`, `GameplayStatics`, `UE.LoadClass`, `UE.LoadObject`, `AddToViewport`, `RepLazyProperty`, `ugcprint`.
 - MCP/editor automation wording: `UGCAskQ`, `MCP`, `MCP Server`, `Model Context Protocol`, `.mcp.json`, `mcpServers`, `SSE`, `Port 33444`, `Start Server`, `Enable MCP Call Logging`, editor AI automation, AI reads selected actors, AI operates the editor, `长连接 MCP`, `MCP 代理`, `绕过直连 MCP`, `让 Codex 用 MCP`, `直接修改编辑器`, `正在重新连接`, `reconnecting`, `stream disconnected before completion`, `response.completed`, `原生 MCP`, or `native MCP`.
+- External model / mesh asset wording: `外部模型`, `3D模型`, `导入模型`, `导入 FBX`, `FBX 导入`, `StaticMesh`, `静态网格`, `减面`, `烘焙贴图`, `法线贴图`, `材质实例`, `MaterialInstanceConstant`, `Blender`, `Tripo`, `Meshy`, or a model that renders black/dark after import.
 - Logs and debugging wording: `日志`, `调试日志`, `PIE日志面板`, `战斗日志`, `日志提取`, `DS日志`, `客户端日志`, `服务端日志`, `DSlog`, `Clientlog`, `FullLog`, `UGCClientLog`, `UGCServerLog`, `game_id`.
 - Audio and BGM wording: `BGM`, `背景音乐`, `音效`, `没声音`, `播放不出来`, `Wwise`, `AkEvent`, `PlaySound2D`, `PlaySoundWithLoop`, `bank`, `音频导入`.
 - Planning and project-level wording: `策划案`, `玩法案`, `需求文档`, `项目方案`, `系统设计`, `全局规划`, `版本规划`, `数值表`, `UI流程`, `关卡流程`, `经济系统`, `养成系统`, `项目细节`, `项目记忆`.
@@ -69,8 +70,9 @@ Default to normal mode. Use teaching mode only when the user explicitly asks for
    - Debugging/errors: available logs first, then `references/pitfalls.md` and only the branch tied to the symptom.
    - Audio/BGM: `references/pitfalls.md` under `Audio Event Fires But Is Silent`, project BGM play/stop paths, and the wiki `音频`/`Wwise` entries. Separate event dispatch, bank/media load, asset import category, playback attachment, and distance attenuation before changing code.
    - MCP operation: `references/mcp-integration.md`, then either `references/mcp-ui-widget.md` or `references/mcp-datatable.md`; use both only for genuinely mixed UI+table tasks.
+   - External 3D model / mesh asset import (FBX/OBJ/GLB, Blender, AI-generated meshes, material instance setup, model renders black after import): `references/external-model-import.md`, with `references/mcp-integration.md` for the editor side.
    - Config/balancing: table schema/usage lookup, `references/mcp-datatable.md` when editor tables are involved, and project code consumers.
-   - UI/interaction: UIManager, `Script/UI`, existing button bindings, and `references/mcp-ui-widget.md` only for WidgetBlueprint work.
+   - UI/interaction: UIManager, `Script/UI`, existing button bindings, and `references/mcp-ui-widget.md` only for WidgetBlueprint work. For UI texture/icon import settings and the "thumbnail shows colored stripes in the transparent area" artifact, read the `UI Icon Thumbnail Shows Colored Stripes Or Noise` entry in `references/pitfalls.md` (TC_EditorIcon + NoMipmaps + TEXTUREGROUP_UI + NeverStream).
    - UI design system: `references/game-ui-design-system.md`, then only the required file under `references/game-ui/`. For existing UMG hierarchy comparison, reusable Item/List design, or replacement-readiness review, read `references/game-ui/umg-hierarchy-patterns.md`. Resolve the project profile and its `.game-ui-system` manifests before extracting controls or generating a page. Use `project_library_asset` references only for confirmed components or resolved semantic items.
    - Cowart UI production: `references/cowart-ui-workflow.md` and `references/oasis-ui-agent-interaction.md`, then `references/cowart-ui/component-extractor.md` or `references/cowart-ui/delivery.md` for the active stage. For a `.psd` source, also read `references/cowart-ui/psd-to-umg.md` before parsing or mapping layers. Use the UI design system as its upstream style and UI Tree gate. The interaction reference adds approval orchestration only; it does not add persistent task state or runtime communication.
    - Project safety: `references/pitfalls.md`, binary asset precautions, dirty file distinction, and backup rules.
@@ -149,6 +151,7 @@ Additional distilled references:
 - `references/mcp-ui-widget.md`: MCP branch for viewing/generating UI, WidgetBlueprint/UMG hierarchy, layout, colors, and click interaction.
 - `references/ui-delivery-contract.md`: cross-stage visual lock, Workbench/MCP freshness, runtime-control contract, Designer-first verification, and project-external audit rules.
 - `references/mcp-datatable.md`: MCP branch for config tables, DataTable/UAEDataTable lookup, low-token row reads, row mutation, and table-backed gameplay/UI.
+- `references/external-model-import.md`: budget-from-project, decimate/re-UV/bake in Blender, geometry-only FBX export, editor import, material instance setup, preview-refresh and verification rules, and the rename/import pitfalls for bringing an outside 3D model in as a UGC StaticMesh asset.
 - `references/game-ui-design-system.md`: project-routed screenshot analysis, reusable control-library maintenance, UI Tree gates, generation workflow, and automatic UI validation.
 - `scripts/game-ui/project_library.py`: project manifest validation and local preview-key resolution used by the Game UI Design System.
 - `scripts/sync_official_wiki.py`: read-only live-wiki validation with `--dry-run`, and explicit full snapshot regeneration when synchronization is authorized.
@@ -161,7 +164,7 @@ Additional distilled references:
 - `references/code-style.md`: lightweight project code style for comments, config tables, variable names, member variables, and methods.
 - `references/predecessor-code-policy.md`: mandatory Skill-load acknowledgement, author ownership checks, protected predecessor handling, same-type reference search order, implementation-style baseline, and user-facing attribution rules.
 - `references/feature-development-flow.md`: end-to-end UGC feature pipeline from config through server, RPC, UI, replication, and reconnect.
-- `references/recipes.md`: common implementation recipes for UGC coding tasks.
+- `references/recipes.md`: common implementation recipes for UGC coding tasks, including importing an outside 3D model as an asset.
 - `references/snippets.md`: small Lua templates for RPCs, UI, replication, actions, resources, and loadouts.
 - `references/pitfalls.md`: gotchas and verification reminders to check before giving code advice.
 - `references/skill-evolution.md`: controlled protocol for deciding when and how to update this skill.
