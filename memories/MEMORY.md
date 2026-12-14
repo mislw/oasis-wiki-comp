@@ -13,23 +13,30 @@
 - [会话缓存卫生](session-cache-hygiene.md) — 新任务新会话、离开前 compact、少开并行会话、别中途改 MCP
 - [历史上下文在哪](oasis-context-locations.md) — Codex 记忆库、oasis-project-cache、Claude 会话 jsonl 三处先读
 - [项目现状以 MCP 实查为准](verify-current-state-via-mcp.md) — 旧对话/记忆会过期，数值和配置先查编辑器，查不到再 PIE 实测
-- [oasis-wiki 维护](oasis-wiki-maintenance.md) — 只维护 Claude 副本、私有仓库已同步、官方链接已迁新站 path_hash、用 uv Python；Companion 2026-11-30 已卸载
+- [oasis-wiki 维护](oasis-wiki-maintenance.md) — Claude 副本为维护源、Codex 副本 2026-12-10 已重同步、私有仓库已同步、官方链接已迁新站 path_hash、用 uv Python；Companion 2026-11-30 已卸载
 - [UI 流水线只能跑 Codex](oasis-wiki-ui-pipeline-codex-only.md) — image-generation/image_optimize/image_gen 是 Codex 内置，Claude 里跑不通；要改就得动两个脚本硬校验
 
 ## CarEat（吞噬战车）— 当前主项目
 - [CarEat 相机与视角](careat-camera-and-view.md) — 官方自由视角、AddViewLimitPitch 俯仰限制、近墙锁镜头、自由相机打转死路
 - [CarEat 震屏来源与禁用](careat-camera-shake-disable.md) — 炮弹不震屏；受击 DamageShakeClass + 爪击 PESkillTask_CameraShake；全局 Custom1 禁用
-- [CarEat 战车移动与碰撞](careat-car-movement-and-collision.md) — 移速走角色属性、车盒不挡移动只有胶囊挡（12-04 防穿模射线试后回退）、碾压伤害=攻击力50%、车壳贴坡 CarTilt + 炮塔跟着倾斜、怪打不到车=胶囊重叠判定
-- [CarEat 车型配置表 CarModelConfig](careat-car-model-config.md) — 一车型一行：车壳/车盒/胶囊/6 炮位挂点/主炮/车痕，换车只加数据；皮卡挂点 L/R 镜像等坑
+- [CarEat 战车移动与碰撞](careat-car-movement-and-collision.md) — 移速走角色属性、车盒不挡移动只有胶囊挡、碾压伤害=攻击力50%、车壳贴坡 CarTilt；12-10 胶囊按车型 500/500 与 250/250，怪抽搐=AttackDistance 400 < 500+140，属黄哥侧
+- [CarEat 车型配置表 CarModelConfig](careat-car-model-config.md) — 一车型一行：车壳/车盒/胶囊/6 炮位挂点/主炮/车痕/PartMounts 挂件点；胶囊 500/250、悬挂骨会跟轮子转、R_hang4 与 1 号炮位冲突
 - [CarEat 碰撞参考：吞吞堡垒](careat-wanderburg-collision-reference.md) — 参考游戏车主动撞/碾/吞，小怪不挡路；当前配置两头不靠及改法
-- [CarEat 战斗与怪物 AI](careat-carcannon-autotarget-damage.md) — 战车炮/头部炮台/车怪/刷怪点/寻路，含炮口太高打不中；怪不追车=车原点离地 480 导航终点投不上网格
+- [CarEat 战斗与怪物 AI](careat-carcannon-autotarget-damage.md) — 战车炮/头部炮台/车怪/刷怪点/寻路；12-10 主炮 0.5s CD、攻击力100%、纯抛物线，路径命中有伤害但弹体碰撞球太小
+- [CarEat 怪物胶囊与模型缩放脱钩](careat-monster-capsule-vs-mesh-scale.md) — 索敌/命中按胶囊（actor 原点），模型只放大 Mesh，Elite_4 缩放 15× 胶囊仍 90/24；三种修法
 - [CarEat 炮塔炮弹特效](careat-turret-shell-fx.md) — 飞行特效按 nTurretType 取、命中爆炸走 EffectList、炮口开火闪光 PlayMuzzleFx、SBT 命名规则
-- [CarEat 炮塔换哨兵塔模型](careat-turret-model-sbt.md) — SBT 资产表、朝向动画缺 RE、骨骼常数 0/58/47、测骨骼的正确接口
+- [CarEat 喷火火柱分档](careat-flame-fx-range-tiers.md) — 射程 400/600/800/1000 四份粒子、按 TurretFlameRadius 挑档、改速度要连 Table.Values、复制粒子用工具集 Duplicate
+- [CarEat 新 Lua 要登记 BindFiles](careat-new-lua-needs-bindfiles.md) — 漏登记 → DS 找不到文件 + 热重载 → UGCPlayerPawn.ReceiveTick 每帧报错
+- [CarEat 炮塔模型 SBT/PT](careat-turret-model-sbt.md) — SBT 资产表与 0/58/47 常数、PT 只有 A 档、PT 俯仰必须走 01→02 且 fPitchSign=-1、测骨骼的正确接口
 - [CarEat 火箭塔 Type=4（待修炮管瞄准）](careat-rocket-turret-type4.md) — HJT 三档 + 12 向已接入并 PIE 验证；俯仰暂为 F/FU/FD 三档，M_barrel 可做连续俯仰，炮口骨骼只 A 档有
 - [CarEat 怪物血条](careat-monster-healthbar.md) — 迁自赤壁 HPBar_Small，资产/Lua/绑定/挂载与客户端 API 坑
 - [CarEat 经验球/动力核](careat-exp-orb-drop-global-message.md) — 击杀掉球→磁吸→背包→吞噬→升级加属性全链路，含 Car_Core/Car_Level/MonsterDrop 三张表与遗留缺口
-- [CarEat 属性库](careat-attribute-library.md) — 照赤壁三层：属性管理器只留 Attack、表配 car_atk 短名、Lua 映射表翻引擎 key
+- [CarEat 掉落物模型与特效](careat-drop-model-and-vfx.md) — 12-10 掉落改静态网格+光束/拖尾；动态组件必须挂 Pawn 才渲染、模型要放大、券要 Roll 90 放平
+- [CarEat 刷怪点分段掉落](careat-spawner-dropitems.md) — Stage_MonsterSpawner 的 Item_Type 填物品ID、Item_Num 填数量，两列都用 | 分隔按位置配对；改表要重开 PIE，派发必须服务端调
+- [CarEat 属性库](careat-attribute-library.md) — 照赤壁三层：属性管理器/表配 att·hp 等 10 项短名/Lua 映射表翻引擎 key；Car_Level 12-10 改回 Level/LevelName/AttType/AttValue/NeedExp（总值口径、车型名只是显示名）；倍率属性建好未接公式
+- [CarEat 抽炮塔闭环](careat-turret-gacha-loop.md) — 材料→官方抽奖→VirtualItemManager 库存→装车校验全链路；装备制、空车开局、ItemIDByType 与 PIE 实测
 - [CarEat 战车五部位设计](careat-chariot-parts-design.md) — 炮塔/平台/头部/车体/引擎纯 Lua 搭建；六炮塔已落地，车顶主炮 Q_pao 已挂 A_hang，档位同步待迁复制变量
+- [CarEat 升阶落车烟幕](careat-car-upgrade-fall-fx.md) — CarUpgradeFX：新车从天上砸下来，落地六团烟盖住再换车型；参数与 reloadlua 不生效的坑
 - [CarEat 加速技能](careat-boost-skill.md) — Skill_CarBoost 独立技能+自动油门+车头车尾粒子；86 个 CONFIG 迁 GlobalConfig；12-02 撞击伤害 12-03 已停用
 - [CarEat 配置命名规范](careat-globalconfig-naming.md) — GlobalConfig 用 PascalCase 全局名、不写 CONFIG_ 前缀，与赤壁/启灵一致
 - [CarEat 炮塔技能设计稿](careat-turret-skill-spec-2026-11.md) — 7 种炮塔数值表（冷却/射界/半径/倍率）+ 火箭塔核心与闪电塔核心各 5 级
@@ -38,21 +45,24 @@
 - [CarEat 闪电塔技能原型](careat-turret-lightning-skill.md) — Skill_Turret_Lightning 资产结构、DoDamage 链式伤害、电弧 RPC、资源登记；缺攻击动画、未挂塔、未 PIE
 - [CarEat 主流程现状与 MVP](careat-main-flow-status.md) — 12-04 现状：炮塔 1~3 落地、车型表、碾压/胶囊修完；MVP 关卡流程仍未开工
 - [CarEat 主线关卡策划案](careat-main-line-levels-2026-11.md) — 每关一场景/整堆刷怪/动力核入包/战力解锁；MapMode=0 是最大风险
-- [CarEat 主界面参考规格](careat-main-hud-reference-spec.md) — 摇杆+技能钮+经验条布局，HUD 已实现并 PIE 验证
-- [CarEat 战车养成对照](careat-car-upgrade-recon-2026-11.md) — 【战车】页签 7 节全为零；缺六个底座；7 条待策划确认
+- [CarEat 主界面参考规格](careat-main-hud-reference-spec.md) — 12-07 按 PSD 重做；12-08 修椭圆/方块字、12-11 华哥新版重绑、12-14 美术再改 PSD 要按图层细化（未完成）
+- [CarEat 主界面 PSD 对照](careat-mainui-wbp-psd-alignment.md) — 12-14 新版 WBP 已按 PSD 拆好文字/图标；吞噬图标、车卡车型图仍烘图，暂不拆
+- [CarEat 战车养成对照](careat-car-upgrade-recon-2026-11.md) — 【战车】页签 7 节，12-09 复核：等级/吞噬占位已通、换模型底座已有；缺车型/皮肤/存档/战力公式，7 条待策划确认未解
 - [CarEat 场景图归属](careat-scene-map-ownership.md) — 12-03 起起始图是 Scene，出生点还在 UGCmap 致 PIE 掉 0,0,0；待往 Scene 补 BP_STPlayerStart
 - [CarEat 手机端动画丢失](careat-car-anim-reference-asset-list.md) — Lua 字符串引用的资源必须登记 ReferenceAssetList.txt；待重打包复验
 - [CarEat 车痕特效](careat-cartrail-particle-es31.md) — ugc-vfx-gen 生成 FX_CarTireMark；自建材质 ES31 静默回退
 - [CarEat 烟雾来源与关法](careat-hurt-smoke-particle.md) — 炮弹命中粒子走 EffectList 的 bIsEnable；受击烟靠客户端清理；读非粒子组件 Template 会刷爆日志
 - [CarEat 策划调参手册](careat-tuning-doc.md) — 腾讯文档 DYmZjaGVLQWx6VGtu，八类参数；入口变了要同步
+- [CarEat 刷怪点被整图覆盖弄丢](careat-spawner-lost-in-map-overwrite.md) — 12-04 加的 6 个点在 8d69463de 丢了，Scene 只剩 1 个；表里 Point_ID 1~7 还在，恢复时必须改 PointID
 - [CarEat 炮塔展示台原型](careat-turret-showcase-scenecapture.md) — SceneCapture 链路已搭，RT 里网格全黄未解；面板中间车是背景图不是捕获
 
 ## UGC 编辑器与工具链
 - [官方埋点通道规则](oasis-tlog-channel-rules.md) — SendGameTlog 仅正式服可拉数要找运营、SendPgc 仅正式服、SendGrey 仅灰度且要跑满一天；1.39 未改
 - [编辑器缓存与刷新](ugc-editor-cache-and-refresh.md) — 没有刷新缓存；DataTable 要重载+重开 PIE；打开的表页签会回写旧快照；设计器预览不刷新
-- [WBP 控件编辑](ugc-wbp-edit-via-mcp-widget-api.md) — widget_add/Canvas 布局/字体克隆/对象定位/SetProperties+SaveAssets/必须编译保存；两版 uasset 属性 diff 审查
+- [WBP 控件编辑](ugc-wbp-edit-via-mcp-widget-api.md) — widget_add/Canvas 布局/字体克隆/对象定位/SaveAssets；WBP 改名会断父 WBP 类引用，同名重建撞断言要分两次调用
 - [CanvasPanel 期望尺寸](ugc-umg-canvaspanel-desired-size.md) — 全屏子控件会撑大界面；label 文案变长会压旁边控件
-- [资产操作](ugc-asset-operations.md) — 移动=复制+删、禁止直拷 uasset、批量重存会回退修复、删 Actor 用 actor_destroy
+- [资产操作](ugc-asset-operations.md) — 移动=复制+删、禁止直拷 uasset、批量重存会回退修复、删 Actor 用 actor_destroy；删资源先查引用+扫二进制，蓝图组件默认值里的软路径要改 ComponentTemplate
+- [wav 音效导入流程](ugc-audio-import-flow.md) — 文件名不能带下划线、强制落 WwiseEvent 再 Move、选项框只能真鼠标点；导入后必须核对字节/时长，12-14 炮弹音效仍是错的 1.475s
 - [PIE 验证坑](ugc-pie-verification-pitfalls.md) — DoString 建 UMG 会崩、热重载旧委托不换、客户端 vs 远端 DS 资产来源不同、起始地图跟 ugcproj 走
 - [PIE 用 ES31 复现移动端](ugc-pie-es31-mobile-repro.md) — WindowsNoEditor_ES31 只是模拟，结论仍要真机
 - [Lua 取类名与软路径](ugc-lua-get-class-and-softpath.md) — GetClass 是 nil，用 GetObjectClass；软路径字段用 UE.GetName/GetPathName
@@ -60,7 +70,8 @@
 - [Lua 复制变量写法](ugc-lua-replicated-properties.md) — 类表字段 + GetReplicatedProperties + OnRep，不用改蓝图
 - [OpenUI 缺资产断言崩溃](ugc-openui-null-class-crash.md) — UIList 注册了但 WBP 缺失 → 引擎断言冻结 PIE
 - [左上角剩余/淘汰计数](ugc-alive-player-num-ui-gamemode.md) — 源头是 GameMode bAlivePlayerNumEnabled，Lua 压不住
-- [自定义 DataTable 创建](ugc-custom-datatable-creation.md) — MCP 建结构体/表/行的已验证步骤，别对 UserDefinedStruct 用反射
+- [自定义 DataTable 创建](ugc-custom-datatable-creation.md) — MCP 建结构体/表/行的已验证步骤，别对 UserDefinedStruct 用反射；软路径字段要传结构体实例才写得进
+- [枚举项增删改有脚本接口](ugc-userdefinedenum-edit-via-mcp.md) — enum_add/rename/remove_enumerator 不用手点；struct 列改 byte 枚举、表写值传整数、Lua 读枚举列是数字
 - [属性管理器脚本接口](ugc-attribute-manager-mcp.md) — ue.ga_* 建/改/导出自定义属性，属性必须先在这里定义
 - [MCP 按类查资产会全量加载](ugc-mcp-asset-query-loads-everything.md) — 用 find_assets_by_class；LineTrace 要传全参数
 - [UGCAskQ 桥接脆弱性](ugcaskq-mcp-bridge-fragility.md) — 端点 12463/mcp；端口消失通常编辑器没崩；render_thumbnail/PIE stop 是诱因
@@ -76,6 +87,7 @@
 - [全服存档 UGCModeArchiveSystem](oasis-mode-archive-system.md) — 官方灰度文档已沉淀到 oasis-wiki references/wiki
 - [睿哥资产路径写法](heqirui-asset-path-convention.md) — 定义时转全路径，使用处直接加载，不做兜底
 - [PIE 存档不跨局](pie-player-archive-no-persist.md) — 造旧档走不通；改内存存档后重跑 InitControllerInfo
+- [UGCObjectMapping 映射表](ugc-virtual-item-mapping-table.md) — 官方 VirtualItemManager 的虚拟物品→经典物品表，空表不影响抽奖，别删
 
 ## RedCliff（赤壁）
 - [埋点限流与关键事件补发](redcliff-tlog-rate-limit.md) — 官方按调用次数 100 次/分，一次 Report 占 2 次；统一 90 次预算 + 补发队列，实测 60 条放行 45
@@ -119,6 +131,7 @@
 - [腾讯文档只读](tencent-docs-read-only.md) — 策划案/数值表以线上最新为准，禁止 MCP 改
 - [agent-desktop 桌面操控](agent-desktop-computer-use.md) — desktop_* 工具读写 Windows 应用 UIA；UE 编辑器无 UIA 树
 - [Agnes 在线生图](agnes-image-api.md) — 默认生图通道，图像免费、视频余额 0
+- [粘贴图片做 icon 流程](pasted-image-to-icon-pipeline.md) — 剪贴板取图、PIL 抠底裁剪、import_asset 导入、ReferenceAssetList 登记；UI 图必须设 TC_EditorIcon/NoMip/UI组/NeverStream 否则缩略图彩色杂块
 - [本地 MOSS-Image 生图](local-moss-image-generation.md) — E:\ai-image ComfyUI 8188/8190，生图兜底
 - [ApkStart 跑不了 ARM 手游](apkstart-arm-apk-lan-share.md) — x86_64 镜像转译崩溃；附局域网发 APK 方法
 - [CC Switch 用量数据](cc-switch-usage-cache-analysis.md) — cc-switch.db 的 proxy_request_logs，命中率口径

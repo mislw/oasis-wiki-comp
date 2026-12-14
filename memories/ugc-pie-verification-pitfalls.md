@@ -4,7 +4,7 @@ description: PIE 验证四个坑：DoString 里建 UMG 会崩、热重载后旧�
 metadata:
   node_type: memory
   type: reference
-  modified: 2026-12-02T00:40:51.170Z
+  modified: 2026-12-07T09:07:17.575Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -24,6 +24,14 @@ PIE 用 `doluastring` 执行 Lua 时 `OpenUI`/`UE.LoadObject` 创建控件会触
 ## DS 的 FullLog 开局一分钟后就不再落盘
 PIE 的远端 DS 日志在 `Saved/Logs/<Project>/DSlog/`：`FullLog/*_realtime.log` 只覆盖启动那 60 秒左右，之后 Lua `print` 和引擎日志都不再写进去，看起来像"进程卡死"。真正持续写到结束的是同目录 `TagLog/*_taglog.log`（含 `[UGCGameSystem.SendGameTlog] Success: Index=...` 这类 TagLog 行）。排查运行时行为先看 TagLog；FullLog 只适合看启动阶段。
 另：`doluastring` 的返回值拿不到（`__askq_result` 不生效），要看运行时状态可以 `error("DIAG ...")` 把内容塞进报错消息，工具会把 `targets[].message` 带回来。
+
+## UGC Lua 的 print 只输出第一个参数
+`print("A=" .. tostring(x))` 正常；`print("A=", x)` 只会打出 `A=`，后面的参数被丢掉（2026-12-07 排查 MainUI 时因为这点白跑了两轮 doluastring）。要拼成单字符串再打。
+
+## UGC Lua 里 UIList 的键名和引擎反射
+- `UGCUIManager.UIList` 的键是注册名：主界面是 **`Main`**（不是 `MainUI`），`Turret` / `Armed` 等为 nil 直到打开过。取实例用 `UGCUIManager.UIList["Main"].Instance`。
+- `widget.Slots` 是 Python list（用 `len()`），没有 `.Num()`。
+- `UE.FindObject(bp.get_path_name()+":WidgetTree.X")` 能拿到 `widget_add` 新加的子控件；`ue.widget_add` 返回值是 None，别用它判断成功。
 
 ## PIE 起始地图跟工程配置走
 PIE 加载的是工程配置里的 `StartMapName`（`<Project>.ugcproj`），不是编辑器当前打开的地图。改成一张没有 PlayerStart 的图后，日志会出 `GetDynamicPlayerStart There are 0 SelectablePlayerStarts`、`RestartPlayerAtPlayerStart adjustedLocation=0,0,0`，人直接掉虚空。出生点跑到原点/地图外先查这一行，别满地图找 Actor。磁盘改完编辑器进程内存仍缓存旧值，保存项目配置可能写回，改完要重启编辑器。案例见 [[careat-scene-map-ownership]]。

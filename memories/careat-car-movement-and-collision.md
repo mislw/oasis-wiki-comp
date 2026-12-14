@@ -4,7 +4,7 @@ description: "CarEat 战车移动与碰撞：移速由角色属性驱动、变�
 metadata:
   node_type: memory
   type: project
-  modified: 2026-12-04T08:59:09.924Z
+  modified: 2026-12-14T01:48:12.463Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -92,7 +92,7 @@ UGC 怪物移动阻挡日志 `[GenericCharacterMoveBlock]` **只按角色胶囊�
 - 比例以 1181×562×373 的标定车（`CarRig.REF_*`）换算，换算后和原来的厘米数基本一致（车痕 -425/219，特效 -555/140…），以后换车模只有骨骼名和极少数例外要动。
 - 没量到车壳时各单位回落到 GlobalConfig 的厘米兜底值。
 
-## 胶囊半高与玩家原点（2026-12-02 改）
+## 胶囊半高与玩家原点（2026-12-02 改；2026-12-10 已改按车型配，见文末）
 车盒分支不再用 `PresetBoxExtend.Z` 当胶囊半高，改 `CONFIG_CAPSULE_HALF_HEIGHT=240`、半径 240，原点离地 240（旧车水平）。网格相对 Z 和相机 `Offset.Z` 各补 +240，保持车身/视角世界位置不变；原因和验证见 [[careat-carcannon-autotarget-damage]] 的"怪不追车"。以后改胶囊高度只需同步这一个常量，两处补偿都按 `PresetBoxExtend.Z-240` 算。
 
 ## 怪打不到车的实测链条（2026-12-02）
@@ -119,4 +119,10 @@ UGC 怪物移动阻挡日志 `[GenericCharacterMoveBlock]` **只按角色胶囊�
 ## 车壳组件是 15 倍缩放（2026-12-01 踩到）
 `CarMeshComponent` 的组件缩放是 **15**（"2 倍车模"只是相对旧车壳，别当成 2）。挂在它下面的东西再乘 15：加速特效原来给 0.9/1.4，实际是 13.5/21 倍，直接把车糊成一团白光。以后给特效缩放一律按「世界尺寸」写，生成时 `fRel = fWorld / Mesh:K2_GetComponentScale().X`（`Skill_CarBoost:SpawnBoostFx` 已这么改，车头 2.5、车尾 3.0）。位置偏移本来就走 `GetCarPartRelativeLocation`（内部已除父缩放），不用另外处理。加速那两条白色长条是车尾 `P_CG037UGC_VehSkill_Sprint_01` 自带左右两道条带，不是车痕（车痕材质是深色 `MI_CarTireMark_Black`）。
 
-相关 [[careat-camera-and-view]]、[[careat-chariot-parts-design]]、[[careat-wanderburg-collision-reference]]。
+## 2026-12-09/10 碰撞最终状态：胶囊按车型配，怪的问题在攻击距离
+- 胶囊已从全局 240 改成 `CarModelConfig` 每车型一行：1 阶皮卡 `Capsule={Radius=500,HalfHeight=500}`，2 阶缩小车 `250/250`。GlobalConfig 的 `CarCapsule*` 只做兜底。上面"240"的结论已是旧值。
+- 12-09 试过"车盒挡墙/射线防穿模"第二版（`CarBodyBlock.lua`）仍回退并整个删除；12-10 用户自己解决了穿膜，明确说"穿膜的问题我解决了"，剩下的是**怪碰到车后来回抽搐**。别再从头重做防穿模。
+- 抽搐/不攻击的实测链条（12-10，服务端数据）：狼黑板 `AttackDistance=400`，车胶囊半径 500 + 狼胶囊 140 = 635，怪物理上只能靠到 635，永远差 235 到不了攻击距离 → 一直顶车壳、速度掉 0、挡-滑-再走。把 `AttackDistance` 临时改 700 后怪在 635 就停住（停走逻辑没问题），但技能 `PESkillTask_TakeDamage` 仍然 `GetSelectTargetActor Num=0` 选不到车，不结算伤害。**这属于怪物侧（技能目标选取/仇恨链），归黄哥**，车侧能改的只有胶囊尺寸和判定口径。
+- 12-10 试过的 `CarMonsterPassThrough` / `CarPush*` / 减速缓冲（`ChaseDecelerateDist`）全部按用户要求回退；`BP_Monster_Car.ChaseStopDistance` 也恢复 400。当前工作区只剩 `CarModelConfig` 的胶囊配置。
+
+相关 [[careat-camera-and-view]]、[[careat-chariot-parts-design]]、[[careat-wanderburg-collision-reference]]、[[careat-car-model-config]]。

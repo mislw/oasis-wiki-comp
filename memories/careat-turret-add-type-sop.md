@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: c3e025e1-f2f7-4de0-b992-f167a5910366
-  modified: 2026-12-04T10:10:51.149Z
+  modified: 2026-12-08T07:26:01.445Z
 ---
 
 以后再出炮塔，照流程走，别从头摸底。
@@ -23,6 +23,6 @@ metadata:
 
 验证铁律：改表 → 重开 PIE；改 Lua 函数体 → `restartclient`，`reloadlua` 不换老闭包（见 [[ugc-editor-cache-and-refresh]]）；图标被卡底盖住要显式 `SetZOrder`（见 [[careat-turret-shell-fx]]）。
 
-欠账：库存数量/卡片底色/名称仍写在 TurretPanel.lua，类型多了应搬进表。
+欠账：2026-12-08 起库存数量已接 VirtualItemManager（物品 ID 映射在 `TurretConfig.ItemIDByType`），卡片底色/名称仍写在 TurretPanel.lua，类型多了应搬进表。闭环细节见 [[careat-turret-gacha-loop]]。
 
 2026-12-04 起另有「一塔一蓝图 + 公共 Lua 基类」的改法在议，见 [[careat-turret-base-class-plan]]；在那之前本文的「按类型分支」流程仍是现役做法。

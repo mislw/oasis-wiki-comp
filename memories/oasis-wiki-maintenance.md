@@ -4,12 +4,14 @@ description: oasis-wiki skill 维护：只维护 Claude 副本、官方链接已
 metadata:
   node_type: memory
   type: reference
-  modified: 2026-12-07T03:31:45.985Z
+  modified: 2026-12-14T01:51:58.178Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
-## 只维护 Claude 副本
-`C:\Users\Administrator\.claude\skills\oasis-wiki` 是唯一维护源；`C:\Users\Administrator\.codex\skills\oasis-wiki` 冻结不再同步（Claude Code 只加载 `.claude/skills`）。改完更新 Claude 副本 + 私有仓库 `mislw/oasis-wiki-comp` 的 `skills/oasis-wiki`。
+## 维护源：Claude 副本；Codex 副本 2026-12-10 已重同步
+`C:\Users\Administrator\.claude\skills\oasis-wiki` 是唯一维护源，改完更新 Claude 副本 + 私有仓库 `mislw/oasis-wiki-comp` 的 `skills/oasis-wiki`。
+
+`C:\Users\Administrator\.codex\skills\oasis-wiki` 之前冻结在 2026-10-20 的 Version 50；用户 Codex 恢复后 2026-12-10 按要求整目录重同步（397 个文件，Version 51 / 2026-12-07 快照，含 `references/ugc-kb`），旧副本备份为 `oasis-wiki.pre-1.260930.1-20261210-091053`。以后用户再要同步就整目录覆盖，先按 `oasis-wiki.pre-<version>-<时间戳>` 备份。Codex 里的 browser-skill / oasis-local-user-context / redcliff-project-context 是 Codex 独有，Claude 侧没有对应物，不在同步范围。
 
 ## 私有仓库已同步（2026-11-26）
 仓库 `D:\OasisCompanionBuild\git-sync\oasis-wiki-comp` → `https://github.com/mislw/oasis-wiki-comp.git`（私有），维护 `skills/oasis-wiki` 整目录。
@@ -39,7 +41,12 @@ metadata:
 - 11-11 之后新增 13 篇：源码管理、角色预设/操作预设、锁定组件、濒死救援、弱网测试、RAF 框架教程、全服存档、官方公告等。
 - **埋点文档《自定义行为统计》没动**，最后更新 2026-10-23；1.39 Release Notes 补到 `16222.1`，内容只有 bug 修复和模型资源。详见 [[oasis-tlog-channel-rules]]。
 
+## 私有仓库已同步（2026-12-14）
+提交 `791ee55` 推到 `origin/main`，18 个文件 +650/-8。内容：上周（12-07~14）会话沉淀的 6 条新坑（BindFiles 漏登记、胶囊半径和 > 攻击距离、挂件挂到悬挂骨/抢炮位、UMG 占位块/椭圆/方块字、抛物线只打落点、导入音效不是源文件）+ AGENTS.md 对应规则；顺带补上 12-10/12-11 没推的 `external-model-import.md`、SKILL.md/recipes/skill-evolution 更新。两份副本（`skills/oasis-wiki` 和 `src-tauri/resources/skill`）整目录覆盖，`node --test "tests/*.test.mjs"` 57 项全绿。
+注意：这次是"本地更新、仓库落后"（12-07 之后一直没推），不是仓库有独有内容；覆盖前已逐文件 diff 确认。
+
 ## 官方链接已迁新站（2026-11-16）
+
 新站 `https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=<hash>` 按 path_hash 定位，不能字符串替换，要按目录路径一一对上。已完成：官网目录 337 篇全部对上，替换 63 文件 1310 条链接；约 30 个旧 ID 两站都没有，保持原样。`scripts/sync_official_wiki.py` 以后自动生成新链接，支持 `--relink-only`。私有仓库已于 2026-11-26 同步。
 
 ## 跑 Python

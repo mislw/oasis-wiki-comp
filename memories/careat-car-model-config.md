@@ -4,7 +4,7 @@ description: CarEat 车型配置表 CarModelConfig：一个车型一行（车壳
 metadata:
   node_type: memory
   type: project
-  modified: 2026-12-04T10:18:39.778Z
+  modified: 2026-12-14T01:48:22.207Z
   originSessionId: f9ca26ab-d1c9-48e9-8241-799a9ef5e38a
 ---
 
@@ -13,7 +13,8 @@ metadata:
 **一个车型 = 一行数据**，字段：
 - `szMesh` / `szAnim` / `MeshTransform`：车壳网格、动画、相对角色变换（美术原值；胶囊压矮的补偿由变身 Buff 按 `BoxExtent.Z` 自动加）。
 - `BoxExtent`：车盒初值，也决定车壳和相机高度补偿；Pawn 量到车壳后会按实测包围盒重设车盒。
-- `Capsule`：半径/半高，不填走 GlobalConfig 的 `CarCapsule*`；半高决定角色原点离地（皮卡用 240，跟旧车一致，见 [[careat-car-movement-and-collision]]）。
+- `Capsule`：半径/半高，不填走 GlobalConfig 的 `CarCapsule*`；半高决定角色原点离地。2026-12-10 起按车型配：1 阶皮卡 **500/500**、2 阶缩小车 **250/250**（早期 240 是旧值，见 [[careat-car-movement-and-collision]]）。
+- `PartMounts`：挂件挂载点预设（2026-12-11 加）。等级表 `PartBone` 填挂点名；`szBone` 不填就按挂点名当骨骼名，`Offset` 是相对该骨骼的模型坐标（厘米，乘车壳缩放前），`Rotation`/`Scale` 可选。`B_hang`/`C_hang` 是美术蓝图验证过的车体挂点，零偏移直接贴。
 - `RigHalfSize`：网格包围盒不准的车型填实测半尺寸（装甲车网格比车身大一倍，填 310/233/175）。
 - `tbTrail`：车痕后轮位置（相对车壳中心，`fRear` 负=车尾、`fSide` 左右、`fScale` 宽度）。
 - `fTurretScale`：炮塔缩放，不填按平台倍率 × 车体尺寸算。
@@ -29,7 +30,10 @@ metadata:
 **坑**：
 - 皮卡骨架 `L_`/`R_` 和车身左右是**镜像**的，`hang4` 在车尾、`hang2` 在车头；照 L/R 字面理解会左右反。
 - 炮管朝向已由 `CONFIG_TURRET_YAW=-90` 保证对齐 actor +X，扇区别再额外加 180。
-- `MeshTransform.Z` 是相对角色的原值，胶囊半高改成 240 后由 Buff 自动补差，别手工重复补。
+- `MeshTransform.Z` 是相对角色的原值，胶囊半高变化后由 Buff 自动补差，别手工重复补。
+- 挂件别挂悬挂骨：`hang1`/`hang5` 会跟着轮子转，挂上去就"跟着轮子转"。`hang2/3/4` 被炮塔占用，`R_hang4` 同时是 1 号炮位（车尾左），挂件会和炮塔重叠。
+- 挂件偏移别靠估：直接抄美术蓝图里摆好的骨骼坐标。2026-12-11 `Side_FL` 最后用的是 `Root_pk` + `(32.43, 15.26, 21.92)`（美术蓝图 R_hang4 原位），之前按悬挂骨 XY 估的 `Side_FR/RL/RR` 还没在 PIE 校准。
+- `PartBone` 的挂点名要有语义：`Side_FL` 现在实际挂在车尾，改名前等级表 `Level_46` 也要同步。
 
 **Why**：之前车型参数散在 `UGCPlayerPawn`、`BP_TransformCar`、`GlobalConfig` 三处，换一次车要改三个文件还容易漏。
 **How to apply**：接到"换车/加车型/改炮位"先改 `CarModelConfig` 对应行，逻辑代码只在字段缺失时兜底；改完按上面的清单验一遍再 PIE。

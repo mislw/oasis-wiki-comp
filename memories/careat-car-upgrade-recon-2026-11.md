@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 48d90a56-cdba-47d3-b60e-a7a4961a10ba
-  modified: 2026-11-25T10:24:06.094Z
+  modified: 2026-12-09T01:27:11.704Z
 ---
 
 策划案来源：腾讯文档《【吞噬战车】-策划案汇总》https://docs.qq.com/sheet/DYkp0Z3F1cnV0YXR6 ，页签「主线关卡」+「战车」（2026-11-19 读）。完整对照表存在 `C:\Users\Administrator\.codex\oasis-project-cache\CarEat-5ec51d1fd714\planning\car-upgrade-system-2026-11-19.md`。
@@ -27,6 +27,8 @@ metadata:
 **2026-11-25 占位实现（DataTable 版，已验证）：** 三张自定义表已建在工程里——`Asset/Data/Table/Attribute/{Struct_AttributeConfig,AttributeConfig}`（通用属性表，字段 `AttributeKey/DisplayText/ValueType/SortOrder/Icon/SystemKey`，照赤壁 AttributeConfigRuntime 口径，SystemKey 留空=未接属性库）、`Asset/Data/Table/Car/{Struct_CarCore,Car_Core}`（`CoreName/ItemID/ExpPerItem/StackLimit/AttType/AttValue`）、`Asset/Data/Table/Car/{Struct_CarLevel,Car_Level}`（`Level/LevelName/RewardID/NeedExp/AttType/AttValue`，**一行一条属性**，同 Level 多行由 Lua 合并，行名 `Level_3_Attack`）。Lua 侧 `Script/GameConfigs/CarLevelConfig.lua` 只做读取缓存（`GetCores/GetLevel/GetMaxLevel/GetAttrInfo/GetAttrKey`），`UGCPlayerController` 用 `nCarLevel/nCarExp/tbCarAttr`，`AbsorbExpOrbs→AddCarExp（增量逐级扣）→ApplyCarLevelAttr`。PIE 双端实测：DS 与客户端都读到 表数据（Cores=1/MaxLevel=10/AttrInfo=攻击力），加 50 颗 → +500 经验 → 3 级余 100，Attack 45 / Hp 4200。
 
 **属性必须走属性管理器（2026-11-25 补）：** 自建属性表只能当显示配置，属性本身要在【属性管理器 → 人物属性 → 自定义属性】里建，或用 MCP `ue.ga_init_group('Character')` + `ue.ga_add_attr('Character', json)` + `ue.ga_export_lua()` 程序化建，导出到 `Script/GameAttribute/game_attribute_type.lua` 的 `UGCCustomGameAttributeType`。已建自定义属性 `Attack`（float 0~1亿，复制开启，"战车攻击力"）。`Hp` 不再自造，直接用固化属性 `HealthMax`。Car_Core 表去掉了 `StackLimit`/`CoreName`（与 UGCBattleItem 重复），改成 `ItemID/ExpPerItem/AttType/AttValue/Remark`。**属性语义定为「加成」并已接 UI（2026-11-25 二轮）：** 玩家确认吃核心 = 加经验 + 加该核心自带属性，经验满升级 = 再加该等级属性，两者都走累加，不是覆盖。PC 改成 `tbCarAttrBonus`（累计加成）+ `tbCarAttrBase`（首次记录的基础值，实测 HealthMax 基础 50000），写入 = 基础 + 加成；`EnsureCarAttrInit` 开局补 1 级属性，`AddCarAttr` 同时被吞噬和升级调用。等级表 `AttValue` 语义随之改为**每级新增量**（占位 10~55 攻击 / 1200~3000 血），核心表配 `AttType=Attack, AttValue=1`（每颗 +1）。`nCarLevel/nCarExp` 加进 `GetReplicatedProperties`，MainUI 新增 `UpdateCarInfo()`（0.2s）：等级、经验条、`经验 x / y`、阶级（9 级 1 阶）、攻击力，攻击力直接读 pawn 的 `Attack`。PIE 实测：开局 Attack=10 / HealthMax=51200；吞 50 颗 → 3 级、经验 100/600、Attack=95、HealthMax=54200，UI 与截图一致。
+
+**2026-12-09 复核（策划案汇总最后修改 2026-12-04，【战车】页签相对 11-25 无实质变化；MCP 实查 + 读 Lua）：** 11-25 那套占位实现原样在（Car_Core 三核 8310000/1/2 = car_atk|car_exp 1|10、2|20、3|30；Car_Level 1~10 级，NeedExp 100~4500 末级 0，AttValue 每级增量 10~55 攻 / 1200~3000 血；AttributeConfig 三行 car_atk/car_hp/monster_atk → Attack/HealthMax/Attack）。新变化：①`CarModelConfig` 两车型（皮卡 Q_Pk / 装甲车）+ `UGCPlayerPawn:SetCarModel` 运行时换模型（卸变身 Buff → 改 `nCarModelID` → 延迟重变身）已落地，即"换模型技术底座"有了，但车型表/道具/达标自动获取/属性/装备 UI 全无；②属性→战斗只通一半：炮塔 `GetShellDamage = Attack × fRatio/100`、碾压 `Attack × RamDamageRatio`，战车炮 `Skill_CarCannon` 不读 Attack，`UGCGlobalDamageCalculation` 只做信号值倍率 + 飘字；③战力仍无公式：`CombatPower` 只有 GM `S_AddPower` 手写，`Stage.Need_Power` 七关全 0，`GetCombatPower_Override` 原值返回；④存档仍 0（工程里搜不到 UGCPlayerStateSystem）；⑤动力核走物资表 `UGCBattleItem`（堆叠 9999 写死），与策划"object 表 + 可配堆叠上限"冲突；⑥【置顶】开发进度里战车功能 11 项全"未完成"、负责程序罗佳伟，炮塔/武装/关卡归黄英欣。待策划确认 7 条一条没解（0 阶 0 级 vs 表从 1 级起、车型自动获取 vs Reward_ID、升星表标题错、满星转化按品质但只有单参数、属性清单缺、动力核走哪张表、战力公式）。
 
 **How to apply:** 动工前先确认范围（整个【战车】页签 vs 只做炮塔平台部件——文档没有「平台」节，但 `UGCPlayerPawn.nPlatformTier` 1~4 档已有占位），再按 0→5 顺序推进；配置值先内联，收表时统一。
 

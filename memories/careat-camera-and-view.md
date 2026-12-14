@@ -1,14 +1,14 @@
 ---
 name: careat-camera-and-view
-description: CarEat 相机/视角全部结论：官方第三人称自由视角、俯仰限制 AddViewLimitPitch、近墙锁镜头、自由相机打转成因与死路
+description: CarEat 相机/视角全部结论：官方第三人称自由视角、俯仰限制 AddViewLimitPitch、近墙锁镜头、自由相机打转成因与死路、2026-12-08 俯视/自由视角切换原型
 metadata:
   node_type: memory
   type: project
-  modified: 2026-11-24T05:06:04.953Z
+  modified: 2026-12-08T10:34:32.043Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
-CarEat 自 2026-11-12 起只有官方第三人称自由视角，自建俯视相机整套已删。
+CarEat 自 2026-11-12 起只有官方第三人称自由视角，自建俯视相机整套已删。2026-12-08 起新增俯视/自由视角切换原型（未提交），默认仍是自由视角。
 
 ## 参数在哪
 - 相机五项全在蓝图 `Asset/Blueprint/Buff/BP_TransformCar`（变身时 InitCamera 走 `AddCustomCameraData`）：`SpringArmLengthAdditive`、`Offset`、`SpringArmRotation(Pitch)`、`AdditiveOffsetFov`、`FadeInSpeed`。用户 2026-11-16 自己在蓝图调到臂长 3000 / Offset.Z 300。
@@ -54,6 +54,18 @@ CarEat 自 2026-11-12 起只有官方第三人称自由视角，自建俯视相�
 - `ASTExtraPlayerController:SetControlRotationLimits(MaxDeltaYawBetweenControlAndActor, bWaistFollowingController)`：能把 yaw 钳在 Pawn 朝向 ±N（N=5 拖拽无效，N=180 自由）。但翻遍当天日志官方自身零调用，不是卡视角根因；该字段不是 UPROPERTY，Lua/Python 读不到，只能写。
 - 把 `FreeCamRotationReturnRate` 写到**类**上会断言崩客户端；正确做法是写组件实例 `arm.FreeCamRotationReturnRate = 500`，配合 `arm:SetFreeCameraAutoReturn(true)`。
 - `UGCActorComponentUtility.GetComponentsByClass(actor, '/Script/Engine.PrimitiveComponent')` 可枚举任意 Actor 全部碰撞组件读各通道响应。
+
+## 2026-12-08 俯视/自由视角切换原型（已 PIE 验证，未提交）
+- 入口：主界面右上角独立小按钮 `Button_CameraMode`（挂在 `CanvasPanel_Left`，坐标 1797,465，98×98，文字「视角」），点一次切俯视/自由并弹提示；`MainUI.lua` 优先取它，缺控件时退回 `Button_Dungeon`。
+- **必须挂在 `CanvasPanel_Left`**：副本/爬塔/传送三个图标都在 `CanvasPanel_Left` 里，根 `CanvasPanel_0` 的坐标/缩放不是同一套。直接挂 `CanvasPanel_0` 时控件在运行时存在、可见性 0，但 (1443,324) 落到屏幕外，看不见。
+- 新 TextBlock 的字体默认 Roboto，中文会变方块；要从任意现有中文 TextBlock 克隆 Font，FontObject 换 `/Game/UMG/Fonts/ZZGF.ZZGF`、TypefaceName=`Font`。
+- 反射 `set_property` 改 Font 不标脏：要再用 `ue.widget_set_property` 写一次不同文案再写回，`UGCAskQAssetToolset.IsDirty(AssetPath=...)` 返回 true 后 `SaveAssets(AssetPaths=[...])`。
+- 新增 `Script/Common/CarCamera.lua`：状态 `PC.bCarTopDownMode`（客户端本地，Pawn 重建沿用）；俯视生成 `/Script/Engine.CameraActor` + `SetViewTargetWithBlend`，每帧跟车；切回 `SetViewTargetWithBlend(Pawn)` 并恢复 ControlRotation。
+- `GlobalConfig` 参数（12-08 按用户截图调到远景）：`CameraTopDownDefault=false`、`Distance=4000`、`Pitch=-60`、`Yaw=0`、`Fov=90`。
+- 驾驶基准：俯视模式 `UpdateCarDrive` 用固定 `CameraTopDownYaw` 分解摇杆，不再读 ControlRotation；自由模式不变。
+- 必踩坑：`CameraActor.bConstrainAspectRatio` 默认 true 会出黑边，生成后置 false；`reloadlua` 不重跑 Construct，按钮绑定要重启 PIE 才生效；**PIE 运行时对 WBP `compile_blueprint`+`save_package` 会触发 ShaderCodeLibrary 断言把编辑器整崩**，改 WBP 一律先停 PIE。
+- 已验证：ViewTarget 切到 CameraActor、相机跟车；运行时 `inst.Button_CameraMode.OnClicked:Broadcast()` 两次，日志 `CarCamera: Toggle TopDown=true/false`，俯视截图车在正中、宏观视角，切回自由视角正常、提示「视角：自由」。
+- 未验证：手机触屏拖视角是否被 `SetIgnoreLookInput(true)` 完全屏蔽、死亡/复活后模式保持、俯视相机不做碰撞会穿建筑/桥、按钮排在 1920 设计坐标的实际手感。
 
 ## 已废弃的俯视方案（要换回时参考）
 赤壁原版 `MobaCameraActor`（PlayerController InitCamera SpawnActor + SetViewTargetWithBlend），GlobalConfig `CameraPosOffset={850,850,1600}`、`CameraPitch=-57`、`CameraYaw={225,45,135,315}` 按队伍。CarEat 曾用 Lua 每帧 UpdateCarCamera + 引擎 CameraActor。坑：`bConstrainAspectRatio` 默认 True 会出黑边要关；出生/变身会重置控制朝向；滑屏要 `SetIgnoreLookInput(true)`。

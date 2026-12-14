@@ -4,7 +4,7 @@ description: CarEat 战斗侧结论合集：战车炮/头部炮台/车怪 AI/刷
 metadata:
   node_type: memory
   type: project
-  modified: 2026-12-03T09:37:05.407Z
+  modified: 2026-12-14T01:48:50.915Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -78,6 +78,13 @@ metadata:
 ## 炮位扇区可自动算（2026-12-02）
 实测挂点方位（相对车头）：**157.4 / -155.4 / 86.3 / -94.6 / 25.5 / -26.2**，和配置的 150/-150/90/-90/30/-30 差 4~7 度（配置是按 6×60 均分手填的，行为已验证，保留）。
 `UGCPlayerPawn:GetPlatformSlotSector` 现在只在槽位**没填 `fArcCenter`** 时走 `CalcPlatformSlotArcCenter`（车心→挂点骨骼方位，按车壳缓存），换车型可以不填角度只填骨骼名。炮塔缩放 = `CONFIG_PLATFORM_TURRET_SCALE × CarRig.SizeRatio`，`fUp` 修正也乘尺寸倍率。
+
+## 2026-12-09 ~ 12-10 主炮最终形态：0.5s CD、攻击力 100%、纯抛物线
+- 12-09 核对出四个问题：① `Skill_CarCannon` 的 `cd.recovery_time=0`，能连发；② `LaunchParams.DamageValueWrapper.Value=50` 写死，不跟攻击力；③ 爆炸半径 1000cm，是炮塔（150）的 6 倍多；④ 出膛点 `LaunchStartPos` 固定在 Pawn 本地空间，不跟车壳贴坡倾斜。
+- 已改：CD **0.5s** 并加冷却显示；伤害 **攻击力 ×100%**（实测 `SkillAttack 10.0` 对应 Attack=10）；爆炸半径 **500cm**（用户口径"5 米"）。
+- 12-09 仍经常打空（60° 扇区追踪也追不稳）。12-10 定案改成**不索敌、纯抛物线**：`CarCannonShell` 的 `ApplyBallistic()` 出膛后打开 `GravityScale=1.0`，按 `LaunchPitch=-5°` 修正方向，之后不再改 Velocity；落点约 2330cm。
+- 12-10 用户反馈"路径上有怪也打不到，只能打落点"。服务端实测**直接命中是能伤血的**（`OnImpact` 后立刻结算 `SkillAttack 10.0`），问题在弹体碰撞球太小，擦身而过不算撞上，只有落地爆炸稳定吃伤害。结论是放大弹体碰撞球；**是否已经改到蓝图里没核实**（`CarCannonShell.lua` 里没有碰撞设置，可能在 uasset）。
+- 物理参数都在 `Script/Blueprint/Prefabs/Projectiles/CarCannonShell.lua` 顶部：`ShellMeshScale=4`、`GravityScale=1.0`、`LaunchPitch=-5`。
 
 ## 工程约定
 本工程资产挂载在 `/CarEat/Asset/...`（不是 `/Game/...`）；Python 环境只有 `unreal_engine as ue`，没有 `unreal`，`skeleton_*`/`pskill_*` 是 UObject 方法。
