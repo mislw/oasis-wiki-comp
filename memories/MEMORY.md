@@ -55,6 +55,9 @@
 - [CarEat 策划调参手册](careat-tuning-doc.md) — 腾讯文档 DYmZjaGVLQWx6VGtu，八类参数；入口变了要同步
 - [CarEat 刷怪点被整图覆盖弄丢](careat-spawner-lost-in-map-overwrite.md) — 12-04 加的 6 个点在 8d69463de 丢了，Scene 只剩 1 个；表里 Point_ID 1~7 还在，恢复时必须改 PointID
 - [CarEat 炮塔展示台原型](careat-turret-showcase-scenecapture.md) — SceneCapture 链路已搭，RT 里网格全黄未解；面板中间车是背景图不是捕获
+- [CarEat 策划案汇总在线表](careat-planning-doc.md) — 腾讯文档《【吞噬战车】- 策划案汇总》DYkp0Z3F1cnV0YXR6（2026-12-19 用户提供，正文需登录）
+- [CarEat 12-19 进展快照](careat-progress-2026-12-19.md) — 12-15~12-19 提交：商城/熔铸/等级增量/掉落分组/坦克模型与动态履带/升级抽奖动画；用户说主流程差不多，接下来走模型
+- [CarEat 性能审计（12-20）](careat-performance-audit-2026-12-20.md) — Codex 报告 6 热点逐条源码核对 + Claude 补充热点（伤害 print/飘字、MonsterBase 每帧 Tick、加速/炮弹扫描、经验球、CarTilt）+ 休眠半径须大于炮塔射程 7000 + 三阶段方案；仅静态审计未改代码
 
 ## UGC 编辑器与工具链
 - [官方埋点通道规则](oasis-tlog-channel-rules.md) — SendGameTlog 仅正式服可拉数要找运营、SendPgc 仅正式服、SendGrey 仅灰度且要跑满一天；1.39 未改
