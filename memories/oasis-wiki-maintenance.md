@@ -53,7 +53,8 @@ metadata:
 ## GitHub 仓库公开暴露（2026-12-20）
 - `mislw/oasis-wiki-comp` 是 **GitHub 公开仓库**：Codex 2026-12-20 22:42 发现；Claude 用代理匿名请求 `github.com/mislw/oasis-wiki-comp` 与 `raw.githubusercontent.com/mislw/oasis-wiki-comp/main/...`（VERSION、memories）均返回 200。此前本文写的“私有仓库”已过期。
 - 已公开的提交：`1be23aa`（性能审计、12-19 进度、策划案链接等记忆）、`75e78e4`（维护记录）；公开缓存无法撤回。
-- Codex 没把坦克交接等新记忆推上去，改用本地交接包。2026-12-20 深夜整理的 `careat-tank-muzzle-2026-12-20.md`、`careat-car-panel-componentization-2026-12-19.md`、`careat-progress-2026-12-20.md` 及索引更新只做**本地提交、未推送**；是否把仓库改为私有后再推、或继续走交接包，由用户决定。以后别默认它是私有仓库就往上推项目资料。
+- Codex 没把坦克交接等新记忆推上去，改用本地交接包。2026-12-20 深夜整理的 `careat-tank-muzzle-2026-12-20.md`、`careat-car-panel-componentization-2026-12-19.md`、`careat-progress-2026-12-20.md` 及索引更新先做本地提交 `9f707bc`；随后用户明确选择“照常推公开仓库”，已推到 `origin/main`（公开可见）。以后别默认它是私有仓库就往上推项目资料；推之前先确认仓库可见性。
+- 同晚另做了合并交接包 `D:\CarEat_Art\CarEat_MemoryHandoff_20261220.zip`（132 篇记忆 + Codex 坦克交接 + `Import-CarEatMemories.ps1`），作为公司电脑备用。
 - 本机 git credential manager 存有 `mislw` 的 GitHub 凭据（可推送）；仓库可见性调整需要用户明确同意。
 
 ## 官方链接已迁新站（2026-11-16）
