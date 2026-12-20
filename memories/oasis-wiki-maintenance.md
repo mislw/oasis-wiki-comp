@@ -48,6 +48,14 @@ metadata:
 ## 私有仓库已同步（2026-12-20）
 提交 `1be23aa` 推到 `origin/main`：只动 `memories/`（新增 `careat-performance-audit-2026-12-20.md`，补上 12-19 未提交的 `careat-planning-doc.md`、`careat-progress-2026-12-19.md` 及 `MEMORY.md` 索引）。`skills/oasis-wiki` 未改，VERSION 仍是 `1.260930.1`，四份安装副本不用重同步。公司电脑拉取该仓库即可看到。
 
+**注意**：随后发现该仓库实为公开，上条提交的 CarEat 记忆已可匿名读取，详见下节。
+
+## GitHub 仓库公开暴露（2026-12-20）
+- `mislw/oasis-wiki-comp` 是 **GitHub 公开仓库**：Codex 2026-12-20 22:42 发现；Claude 用代理匿名请求 `github.com/mislw/oasis-wiki-comp` 与 `raw.githubusercontent.com/mislw/oasis-wiki-comp/main/...`（VERSION、memories）均返回 200。此前本文写的“私有仓库”已过期。
+- 已公开的提交：`1be23aa`（性能审计、12-19 进度、策划案链接等记忆）、`75e78e4`（维护记录）；公开缓存无法撤回。
+- Codex 没把坦克交接等新记忆推上去，改用本地交接包。2026-12-20 深夜整理的 `careat-tank-muzzle-2026-12-20.md`、`careat-car-panel-componentization-2026-12-19.md`、`careat-progress-2026-12-20.md` 及索引更新只做**本地提交、未推送**；是否把仓库改为私有后再推、或继续走交接包，由用户决定。以后别默认它是私有仓库就往上推项目资料。
+- 本机 git credential manager 存有 `mislw` 的 GitHub 凭据（可推送）；仓库可见性调整需要用户明确同意。
+
 ## 官方链接已迁新站（2026-11-16）
 
 新站 `https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=<hash>` 按 path_hash 定位，不能字符串替换，要按目录路径一一对上。已完成：官网目录 337 篇全部对上，替换 63 文件 1310 条链接；约 30 个旧 ID 两站都没有，保持原样。`scripts/sync_official_wiki.py` 以后自动生成新链接，支持 `--relink-only`。私有仓库已于 2026-11-26 同步。

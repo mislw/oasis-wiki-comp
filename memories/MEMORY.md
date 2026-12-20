@@ -13,7 +13,7 @@
 - [会话缓存卫生](session-cache-hygiene.md) — 新任务新会话、离开前 compact、少开并行会话、别中途改 MCP
 - [历史上下文在哪](oasis-context-locations.md) — Codex 记忆库、oasis-project-cache、Claude 会话 jsonl 三处先读
 - [项目现状以 MCP 实查为准](verify-current-state-via-mcp.md) — 旧对话/记忆会过期，数值和配置先查编辑器，查不到再 PIE 实测
-- [oasis-wiki 维护](oasis-wiki-maintenance.md) — Claude 副本为维护源、Codex 副本 2026-12-10 已重同步、私有仓库已同步、官方链接已迁新站 path_hash、用 uv Python；Companion 2026-11-30 已卸载
+- [oasis-wiki 维护](oasis-wiki-maintenance.md) — Claude 副本为维护源、Codex 副本 2026-12-10 已重同步、GitHub 仓库 2026-12-20 发现为公开、官方链接已迁新站 path_hash、用 uv Python；Companion 2026-11-30 已卸载
 - [UI 流水线只能跑 Codex](oasis-wiki-ui-pipeline-codex-only.md) — image-generation/image_optimize/image_gen 是 Codex 内置，Claude 里跑不通；要改就得动两个脚本硬校验
 
 ## CarEat（吞噬战车）— 当前主项目
@@ -58,6 +58,9 @@
 - [CarEat 策划案汇总在线表](careat-planning-doc.md) — 腾讯文档《【吞噬战车】- 策划案汇总》DYkp0Z3F1cnV0YXR6（2026-12-19 用户提供，正文需登录）
 - [CarEat 12-19 进展快照](careat-progress-2026-12-19.md) — 12-15~12-19 提交：商城/熔铸/等级增量/掉落分组/坦克模型与动态履带/升级抽奖动画；用户说主流程差不多，接下来走模型
 - [CarEat 性能审计（12-20）](careat-performance-audit-2026-12-20.md) — Codex 报告 6 热点逐条源码核对 + Claude 补充热点（伤害 print/飘字、MonsterBase 每帧 Tick、加速/炮弹扫描、经验球、CarTilt）+ 休眠半径须大于炮塔射程 7000 + 三阶段方案；仅静态审计未改代码
+- [CarEat 战车面板组件化（12-19）](careat-car-panel-componentization-2026-12-19.md) — CarPanel/CarModelItem/CarStatRow 组件化 + 已有车型后端；ReuseList2 模式、bHiddenInDesigner、验证边界（缺真实第二车型联网与 Designer 截图）
+- [CarEat 裂地坦克适配与主炮通用炮口（12-20 交接）](careat-tank-muzzle-2026-12-20.md) — TK_Bind 已有车身/履带/挂件/六副炮；A_hang/Muzzle 约定、三路弹道偏移、履带 SpeedY、染色槽 1、验收清单；未实机验收
+- [CarEat 12-19~12-20 进展与交接索引](careat-progress-2026-12-20.md) — CarPanel、坦克适配、五座炮塔模型/减面表/图标/特效/冰能塔音效、交接包路径与公司开工核对；HEAD 6ceeba1825
 
 ## UGC 编辑器与工具链
 - [官方埋点通道规则](oasis-tlog-channel-rules.md) — SendGameTlog 仅正式服可拉数要找运营、SendPgc 仅正式服、SendGrey 仅灰度且要跑满一天；1.39 未改
