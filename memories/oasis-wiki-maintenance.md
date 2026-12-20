@@ -45,6 +45,9 @@ metadata:
 提交 `791ee55` 推到 `origin/main`，18 个文件 +650/-8。内容：上周（12-07~14）会话沉淀的 6 条新坑（BindFiles 漏登记、胶囊半径和 > 攻击距离、挂件挂到悬挂骨/抢炮位、UMG 占位块/椭圆/方块字、抛物线只打落点、导入音效不是源文件）+ AGENTS.md 对应规则；顺带补上 12-10/12-11 没推的 `external-model-import.md`、SKILL.md/recipes/skill-evolution 更新。两份副本（`skills/oasis-wiki` 和 `src-tauri/resources/skill`）整目录覆盖，`node --test "tests/*.test.mjs"` 57 项全绿。
 注意：这次是"本地更新、仓库落后"（12-07 之后一直没推），不是仓库有独有内容；覆盖前已逐文件 diff 确认。
 
+## 私有仓库已同步（2026-12-20）
+提交 `1be23aa` 推到 `origin/main`：只动 `memories/`（新增 `careat-performance-audit-2026-12-20.md`，补上 12-19 未提交的 `careat-planning-doc.md`、`careat-progress-2026-12-19.md` 及 `MEMORY.md` 索引）。`skills/oasis-wiki` 未改，VERSION 仍是 `1.260930.1`，四份安装副本不用重同步。公司电脑拉取该仓库即可看到。
+
 ## 官方链接已迁新站（2026-11-16）
 
 新站 `https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=<hash>` 按 path_hash 定位，不能字符串替换，要按目录路径一一对上。已完成：官网目录 337 篇全部对上，替换 63 文件 1310 条链接；约 30 个旧 ID 两站都没有，保持原样。`scripts/sync_official_wiki.py` 以后自动生成新链接，支持 `--relink-only`。私有仓库已于 2026-11-26 同步。
