@@ -4,7 +4,7 @@ description: Claude 副本为维护源、Codex 副本镜像、私有（实为公
 metadata:
   node_type: memory
   type: reference
-  modified: 2026-12-21T00:56:59.396Z
+  modified: 2026-12-21T01:09:09.927Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -58,11 +58,11 @@ metadata:
 - 同晚另做了合并交接包 `D:\CarEat_Art\CarEat_MemoryHandoff_20261220.zip`（132 篇记忆 + Codex 坦克交接 + `Import-CarEatMemories.ps1`），作为公司电脑备用。
 - 本机 git credential manager 存有 `mislw` 的 GitHub 凭据（可推送）；仓库可见性调整需要用户明确同意。
 
-## 2026-12-21 整理记忆与 skill（仓库工作区已同步，未提交未推送）
+## 2026-12-21 整理记忆与 skill（已提交推送 `365d6ee`）
 - Claude 记忆去重合并：手写记忆 154 篇并成 71 篇（旧文件正文作「附录：原名」保留在主题文件里），`MEMORY.md` 131 行、71 篇手写 + 43 篇 Codex 导入全部有索引且无悬空链接；Codex 导入的 `codex-note-*` / `codex-rollout-*` 不进仓库 `memories/` 镜像（与以前一致）。
 - `oasis-wiki` skill（Claude 为维护源，VERSION 仍 `1.260930.1`）：`pitfalls.md` 新增 4 节——`Editor Python Property Writes Fail, Apply Partially, Or Check The Wrong Package`、`Runtime-Created Components: Rendering, Per-Frame Motion, And Cleanup`、`Zero Gain Or Bypassed Computation Hides The Real Bug`、`Every Configured Point Reads The Same Table Row`，并在 `Table Or Struct Change Not Visible At Runtime` 补编辑器页签陈旧内存与 `reloadlua` 不换实例绑定；`mcp-integration.md` 补 start 超时/pending 别重发、`reloadlua` 不换方法绑定；`mcp-ui-widget.md` 补 `UGCWidgetBlueprint` 慎用 `compile_blueprint`、`WidgetStyle` 走 ObjectToolset、`FVector2D/FLinearColor` 字段小写、`get_outer().package_is_dirty()`；`mcp-datatable.md` 补加行要 typed `RowStruct()`、软路径字段传结构体实例、下划线字段 `_N_GUID` 内部名；`AGENTS.md` 加 4 条规则、`SKILL.md` 加 `Live Verification And Editor Python Traps` 小节。`check-skill-hygiene.ps1` clean；skill 自带 node 测试 6/7（既有 `__pycache__` 失败，改动前后一致），python 测试因本机隔离解释器缺 PIL 有 9 个导入错误（既有）。
 - Codex skill 整目录重同步，备份 `oasis-wiki.pre-1.260930.1-20261221-085601`（同日 08:52 另一会话还留了 `...-085227`）；Claude 与 Codex 逐文件一致。
-- 仓库 `D:\OasisCompanionBuild\git-sync\oasis-wiki-comp` 工作区已覆盖 `skills/oasis-wiki`、`src-tauri/resources/skill`、`memories/`（删除已被合并的旧记忆文件），`node --test "tests/*.test.mjs"` 57 项全绿。**未 commit、未 push**：仓库是公开的，等项目负责人确认。
+- 仓库 `D:\OasisCompanionBuild\git-sync\oasis-wiki-comp` 工作区已覆盖 `skills/oasis-wiki`、`src-tauri/resources/skill`、`memories/`（删除已被合并的旧记忆文件），`node --test "tests/*.test.mjs"` 57 项全绿。用户确认后已提交 `365d6ee` 并推到 `origin/main`（公开仓库，2026-12-21）。
 - Codex 同步：`memory_sync.py sync` 已跑，镜像 73 篇（71 记忆 + MEMORY.md），AGENTS.md 托管区块写明 72 条。
 
 ## 官方 Version 52 待同步（2026-12-14 查到，未同步）
