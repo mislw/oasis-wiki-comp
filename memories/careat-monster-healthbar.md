@@ -1,11 +1,11 @@
 ---
 name: careat-monster-healthbar
-description: CarEat 怪物头顶血条迁自赤壁 HPBar_Small，资产/Lua/绑定/蓝图挂载方式与客户端 API 坑
+description: 迁自赤壁 HPBar_Small，资产/Lua/绑定/挂载与客户端 API 坑
 metadata:
   node_type: memory
   type: project
   originSessionId: d2410332-b300-457d-b3d2-872bcf9681b5
-  modified: 2026-11-24T07:11:56.116Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 2026-11-24 把 CarEat 怪物血条从引擎默认样式换成赤壁的 HPBar_Small。

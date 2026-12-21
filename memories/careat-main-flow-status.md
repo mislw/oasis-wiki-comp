@@ -1,10 +1,10 @@
 ---
 name: careat-main-flow-status
-description: CarEat 主流程现状（2026-12-04：炮塔/车模型已铺开，关卡主流程未开工）+ 2026-11-17 MVP 一期方案
+description: 12-21 现状：六品质六种炮塔、熔铸、掉落改刷怪点、引导/官方商城、外观成长分离已落地；仍缺车型详情/皮肤/二三档模型与 MVP 关卡主流程
 metadata:
   node_type: memory
   type: project
-  modified: 2026-12-04T10:22:42.291Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -42,5 +42,18 @@ metadata:
 - 炮塔改「一塔一蓝图 + 公共基类」方案 12-04 定案但没开工，见 [[careat-turret-base-class-plan]]。
 
 仍然占位/没做：11-17 MVP 的关卡骨架、整堆刷怪、传送门、黑幕切关、成长倍率、奖励发放一律没开始；策划要继续推主流程时从这里接。
+
+## 2026-12-21 现状（上一段 12-04 已过时）
+
+12-14~20 这一周落地/改动的主线：
+- 炮塔：六品质（1002/1007/1008/1017/1014/1018）、Type 1~6 全部有模型（新增闪电 Type=5、冰能 Type=6）；六种炮塔模型 + 图标 + 特效按类型分目录；合成改随机种类（[[careat-turret-add-type-sop]]、[[careat-turret-gacha-loop]]）；十连演出 `TurretDraw.lua`（[[careat-turret-draw-2026-12]]）。
+- 战车：等级属性改每级增量、删 `Car_Model` 表、外观/成长分离、挂件与炮位解锁、GM `S_LevelUpCar`（[[careat-car-model-upgrade-2026-12]]）；升级落车 FX 与挂件金光（[[careat-absorb-fx-and-upgrade-anim-2026-12]]）。
+- 熔铸 `Car_Forge`/`ForgeConfig`（[[careat-forge-system-2026-12]]）；吞噬数字动画、红盘升级音效、漩涡抖动修复（[[careat-absorb-fx-and-upgrade-anim-2026-12]]）。
+- 掉落改走 `Stage_MonsterSpawner` 刷怪点表、动力核 V2 背包统一 ID、掉落落地高度（[[careat-drop-spawner-and-core-id-2026-12]]）。
+- 界面：GameplayGuide 新手引导、官方商城 `UGCStoreAssets` ShopV2 接回、相机切换图标、掉落倍率特权/新手礼包 UI（[[careat-ui-guide-shop-2026-12]]）。
+- 存档：新增 `Script/Common/PlayerArchive.lua`（VERSION=2）。
+- 工具：Sculta 建模 / BoneDry 骨骼动画（[[sculta-bonedry-tools]]）。
+
+12-18 按策划表「罗佳伟责任 & 一测进度」审视（历史评估）：23 项 = 10 基本完成 / 7 需补确认 / 6 未实现。仍缺/占位：车型详情与装备 UI 仍占位、车型皮肤（最大未做项）、冰能塔二三档模型与喷火/火箭二三档新模型、部分数值待策划；MVP 主线关卡/整堆刷怪/传送门仍未开工。冰能开火/命中音效与合成规则改动见提交 `6ceeba1825`。
 
 策划口径见 [[careat-main-line-levels-2026-11]]，界面见 [[careat-main-hud-reference-spec]]。

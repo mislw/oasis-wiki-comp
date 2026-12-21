@@ -1,10 +1,10 @@
 ---
 name: stealitemv2-shanhaige-floor3-platform
-description: 山海阁三层「刷金币台子没了」工单结论：资源没丢、三层底板缩放小于二层致边缘台子悬空；邵晟 bebbabf87 已修
+description: 资源没丢，三层底板比二层小致台子悬空；邵晟已修
 metadata:
   node_type: memory
   type: project
-  modified: 2026-11-17T01:50:00.711Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: 4c10aa8c-0822-4222-b388-6487505c5c9b
 ---
 

@@ -1,11 +1,11 @@
 ---
 name: careat-attribute-library
-description: CarEat 属性库三层结构：属性管理器只留基础属性、AttributeConfig 表配短名 key、Lua 映射表翻成引擎 key；2026-12-09 按策划战车属性列表落 10 项
+description: 照赤壁三层：属性管理器/短名/Lua 映射表；Car_Level 改每级增量；倍率属性建好未接公式
 metadata:
   node_type: memory
   type: project
   originSessionId: 3a137e73-4598-4a3b-bb7f-aef3187aa217
-  modified: 2026-12-10T02:45:56.706Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 CarEat 属性库照赤壁的三层模式做的（2026-11-26 定稿）：**属性管理器只放基础属性，细分属性全在属性库里配，中间用一张 Lua 映射表翻成引擎 key。**

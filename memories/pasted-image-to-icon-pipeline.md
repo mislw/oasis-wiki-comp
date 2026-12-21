@@ -1,11 +1,11 @@
 ---
 name: pasted-image-to-icon-pipeline
-description: 用户粘贴的图片如何取到源文件，以及抠底做成 256 icon 导入 UE 的流程（2026-12-10 CarEat 抽奖券/动力核）
+description: 剪贴板取图、PIL 抠底裁剪、import_asset 导入、ReferenceAssetList 登记；UI 图必须设 TC_EditorIcon/NoMip/UI组/NeverStream
 metadata:
   node_type: memory
   type: reference
   originSessionId: 289a2a99-7a8f-410f-aa6d-c2850f1ab6b6
-  modified: 2026-12-11T04:31:48.782Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 用户在桌面端聊天里粘贴的图片，**不一定**落到 `%TEMP%/claude/.../images/` 目录。图片没落盘时用剪贴板取：

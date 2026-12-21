@@ -1,11 +1,11 @@
 ---
 name: ugc-stealitemv2-move-speed
-description: StealItemV2 三套移速（灵兽巡游/普通背负/中央共护）的实际生效入口与死配置
+description: 巡游/普通背负/中央共护三套公式，BrainItemConfig.MoveSpeed 是死配置
 metadata:
   node_type: memory
   type: project
   originSessionId: 948aaa1c-753e-4b2c-9b36-2a061c58c2f5
-  modified: 2026-11-25T07:33:10.982Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 StealItemV2 三套移速互不相干：

@@ -1,11 +1,11 @@
 ---
 name: redcliff-gm-system
-description: 赤壁 GM 面板扩展方法：Script/utils/GM.lua 加分类与 S_/C_ 命令；DS 上弹 tips 必须走 UnrealNetwork.CallUnrealRPC
+description: Script/utils/GM.lua 加命令；DS 弹 tips 要走 UnrealNetwork RPC；改完重启 PIE
 metadata:
   node_type: memory
   type: project
   originSessionId: 4db8add7-77a0-4a3c-a3b1-ac73c828e7ee
-  modified: 2026-10-30T02:21:59.289Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 GM 面板（编辑器调试 UI）会加载 `Script/utils/GM.lua` 的 `GM:Register(DebugUI)`，往返回的 `CurFuncList["自定义"]` 里加分类即可，面板按钮/输入框绑定的命令名就是 GM 表里的函数名。文件里 Register 定义了两次（第二次包住第一次追加合作挑战等分类），新分类加在第二次里。

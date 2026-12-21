@@ -113,6 +113,16 @@ python scripts/game-ui/validate_ui_delivery_contract.py `
 
 The validator checks current hashes, Workbench source freshness, exact target identity, root geometry, required controls, brush resources, negative-position policy, `Auto Size`, scrollbar policy, Designer evidence, and project-external output placement.
 
+## Rebind Checklist
+
+When an art rework replaces an existing page, record these together with the contract:
+
+- list control: `ReuseList2` with a live `ItemClass`, and the Item exposes `Image_ItemIcon` / `TextBlock_Count` / `Image_Selected_Light` / `Button_Select` (or the project's own item contract);
+- every value control Lua writes is `Is Variable` or explicitly reachable through `GetWidgetFromName`;
+- every mutually exclusive visual state is a `WidgetSwitcher` with a documented index mapping;
+- static labels are separate controls from their dynamic values;
+- the old Lua's widget-name list has an explicit present / missing / renamed / class-changed result, and each missing or class-changed entry has a code note or a fallback.
+
 ## Designer-first Verification
 
 Keep the three evidence levels separate:

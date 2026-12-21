@@ -1,11 +1,11 @@
 ---
 name: oasis-wiki-ui-pipeline-codex-only
-description: oasis-wiki 的 UI 生产流水线依赖 Codex 内置 image-generation/ImageOptimize/image_gen，Claude Code 环境跑不通
+description: image-generation/image_optimize/image_gen 是 Codex 内置，Claude 里跑不通；要改就得动两个脚本硬校验
 metadata:
   node_type: memory
   type: project
   originSessionId: ce2d9a8c-0941-43bc-a996-079e59a00abd
-  modified: 2026-11-27T09:58:42.256Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 oasis-wiki 的 Cowart / game-ui 生产流水线是照 Codex 环境写的，硬依赖三个 Codex 宿主自带能力：`image-generation` Skill、它里面的 `image_optimize` 工具、以及出图用的内置 `image_gen` 工具。这三个都不在 skill 包里，`~/.claude/skills` 和 `~/.codex/skills` 都没有独立目录，同事只下载 skill 不可能补齐。

@@ -1,11 +1,11 @@
 ---
 name: redcliff-jade-recharge-reconnect-issue
-description: 商业化购买龙玉重连后显示 0 的问题，PIE 六轮复现不了，附 UseUGCCommodity2 实测行为
+description: PIE 六轮复现不了；UseUGCCommodity2 异步扣商品存档；线上重连后 UI 停 0
 metadata:
   node_type: memory
   type: project
   originSessionId: e9a0019f-c337-4f60-815f-b2de7fd5feb0
-  modified: 2026-11-25T03:02:34.773Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 2026-11-25 官方反馈【商业化】购买的龙玉不到账，给了 1.3GB 客户端日志（18ce8df7-…log）。

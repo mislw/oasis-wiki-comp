@@ -238,6 +238,8 @@ Check:
 - Editor asset reload and PIE runtime are different caches. Saving or reloading the `.uasset` updates the editor, but a PIE session that started earlier keeps the DataTable values it loaded at startup; PIE does not hot-reload table content.
 - Start a new PIE session after the table or struct change, then read the runtime value directly in client/DS Lua before judging the data.
 - Confirm the disk asset is the committed version and the editor is not holding an unsaved override.
+- An open DataTable tab can also hold an in-memory copy that diverged from disk (for example the disk was restored or merged externally while the editor stayed open). The tab shows old values although the `.uasset` file is correct; closing/reloading the tab alone is not enough. Reconcile only the intended columns in the editor, save, read back with `data_table_as_json()`, reopen the tab, then start a fresh PIE.
+- `reloadlua` swaps script modules; it does not replace method bindings on already-created Blueprints/instances or captured locals. After changing a controller/Pawn/Blueprint class or `UGCLuaBindFiles.txt`, restart PIE instead of relying on hot reload.
 - Separate "not synchronized" from "bad data": after a fresh PIE confirms the new values, inspect the row content itself (for example a delimiter-separated count list with one missing value) before blaming the loading pipeline.
 
 ## Table-Driven Probability Change Unverified
@@ -508,6 +510,20 @@ o.save_package()
 - Note the pixel byte order before doing any manual cleanup: `texture_get_source_data()` returns BGRA, not RGBA.
 - Re-importing over an existing asset pops two MessageDialogs (replace asset / replace settings). In MCP `alert_resolve` is unavailable and `PostMessage` does not reach Slate; use `SendInput` (SetForegroundWindow + SetCursorPos + mouse_event) or, when `GetReferencers` is empty, `Delete` first and then import to skip the dialogs.
 
+## Widget Dump Script Kills The Editor
+
+Symptoms:
+
+- A read-only `ue_py` dump of a WidgetBlueprint makes the whole editor disappear; the log ends right after `[ue_py] Executing: py.exec ...askq_py_<pid>.py` with no Python traceback and `CrashContext.runtime-xml` has `CrashType=Crash`, `IsAssert=false`, empty `CallStack`.
+- It happened twice in the same session on 2026-12-14 (CarEat `TurretPanel`) while the game itself was fine; nothing was written by the script.
+
+Cause and safe pattern:
+
+- Reading a normal template widget (`ue.find_object(wbp.get_path_name() + ':WidgetTree.<Name>')` then PascalCase properties like `w.Text`, `w.bIsVariable`, `w.Visibility`) is safe.
+- Do not call `GetWidgetFromName(...)` on a custom-WBP child instance that lives inside another template tree, and do not run long `get_property('Brush').ref()` / `get_property('Slot')...` chains in one script. Those calls crash the UE4 UGC build in C++ before Python can raise.
+- To learn a child component's internals, load the child WidgetBlueprint asset itself (`/Project/Asset/UI/X/X_Item.X_Item`) and dump its own tree.
+- Keep each MCP dump small and single-purpose. A crash loses every result of that script, and the editor takes a minute or two to come back with `ECONNREFUSED` on port 12463 in between.
+
 ## New Lua File Exists On The Client But Not On The DS
 
 Symptoms:
@@ -622,6 +638,81 @@ Fix:
 
 - Copy the source outside the project, remove underscores from the name, import again, and overwrite the existing event asset. The Wwise event ID can stay the same, so existing references keep working.
 - Verify bytes, duration, and a PIE playback before telling the user it is fixed. A bank reload during an old PIE session does not affect that session.
+
+## Editor Python Property Writes Fail, Apply Partially, Or Check The Wrong Package
+
+Symptoms:
+
+- `asset.package_is_dirty()` raises `uobject is not an UPackage` for a Blueprint, widget, or texture asset.
+- Assigning a complex property (`WidgetStyle`, struct-variable `MetaDataKeyValues`, a factory's `Struct`) raises `Complex property '...' cannot be assigned directly`.
+- A multi-property script fails midway, yet rerunning it from the start duplicates or corrupts edits.
+
+Check:
+
+- Call `asset.get_outer().package_is_dirty()` on asset objects instead of `asset.package_is_dirty()`.
+- Use `ObjectToolset` `GetProperties` / `SetProperties` for complex properties, or set only the simple fields the struct variable needs (`VarName` + `FriendlyName`). A few flags that `ObjectToolset.SetProperties` rejects are plain assignments instead (for example `bHiddenInDesigner`).
+- A failed write can leave earlier properties changed in memory. Re-read the tree/properties before retrying instead of replaying the whole script. Save only dirty packages via `SaveAssets` / `save_package()`.
+- `FVector2D` and `FLinearColor` expose lowercase fields in Python (`x`, `y`, `r`, `g`, `b`, `a`).
+- Do not call `ue.compile_blueprint(bp)` on a `UGCWidgetBlueprint` in this build (documented crash risk); save the package and check the result in a fresh PIE or reopened Designer.
+- `widget_add` needs the full Blueprint path for a custom widget class (for example `/Game/UMG/UI_BP/Rank/ReuseList2.ReuseList2_C`), not the short class name `ReuseList2_C`.
+
+Fix:
+
+- Split editor Python work into small read-modify-verify steps; after a failed property write, inspect what already changed before applying the remaining edits.
+- Treat a clean `package_is_dirty() == False` after save as proof of the editor asset only, not of runtime behavior; verify runtime with a fresh PIE session.
+
+## Runtime-Created Components: Rendering, Per-Frame Motion, And Cleanup
+
+Symptoms:
+
+- A mesh/particle component created at runtime is valid, visible, and attached yet never appears on screen; attaching it to the PlayerController shows nothing while attaching to the Pawn renders.
+- A drop/orb/effect attached to a moving vehicle or Pawn jitters or lags around its anchor; a 20 ms timer snapping its world location makes it worse.
+- A mesh/particle "destroyed" by Lua stays visible, and `IsValid`/`IsVisible` are still true.
+
+Check:
+
+- A runtime-created `StaticMeshComponent` / `ParticleSystemComponent` may need the local Pawn as owner/attach parent to render. Keep that attachment for rendering.
+- If a timer writes world location while the component is attached with KeepWorld to a moving parent, the parent drags it between timer ticks. Set `Comp:SetAbsolute(true,true,true)` and update world transform every tick in `ReceiveTick` (`K2_SetWorldLocation` / `SetWorldLocationAndRotation`), then measure frame-to-frame world displacement in PIE.
+- For dynamic cleanup in Lua, pass the component to itself: `Comp:K2_DestroyComponent(Comp)`. A no-argument `K2_DestroyComponent()` does not error but leaves the component in the scene; checking whether `ExpOrbs`-style bookkeeping tables are empty does not prove destruction.
+- Changing the formal controller/Pawn class implementation requires a fresh PIE; `reloadlua` may keep old method bindings on existing instances.
+
+Fix:
+
+- Attach runtime visuals to the local Pawn, use absolute world transforms updated per tick for anything that must stay on a moving anchor, and verify with a fresh PIE session plus world-space sampling or a screenshot.
+
+## Zero Gain Or Bypassed Computation Hides The Real Bug
+
+Symptoms:
+
+- The user reports a missing feedback (animation, number, sound, message) while the UI script for it looks correct.
+- A manual replay that directly sets the final attribute, HP, or item count shows the effect, but real play shows nothing.
+
+Check:
+
+- Reproduce through the real calculation path and print the delta that gates the effect before blaming UI code. A `Gain` that returns 0 because of a cap/level cap makes the animation early-return with no error; raising the real value changes both state and feedback.
+- Direct property writes and hand-set attribute values bypass clamps, caps, validation, and early returns. Use them only to isolate one layer, never as proof the real flow works.
+- When a repro is needed for a "broken" or "missing" behavior, exercise both the normal path and the capped/blocked path (for example at cap and below cap); a single hand-made value can agree with the wrong hypothesis.
+
+Fix:
+
+- Fix or report the upstream cause (cap, threshold, config value), then re-verify the feedback with the real flow and also confirm the special path still behaves as designed.
+
+## Every Configured Point Reads The Same Table Row
+
+Symptoms:
+
+- Several spawners, portals, or triggers all drop the same reward or use the same attributes; editing another row has no effect.
+- Only one placed instance's config seems to apply everywhere.
+
+Check:
+
+- Read the composite key the runtime uses and compare it for every placed instance. If all points share the same key values (for example every point has `StageID=1, PointID=1`), the table lookup returns the first matching row for all of them, silently shadowing the other rows.
+- When two tables or fields hold delimiter-separated lists with different roles (for example item separator vs monster-kind separator), verify the parser and runtime readback, not only the editor grid.
+- Spawner/trigger logic that dispatches gameplay events must run on the server; calling the same function from a client produces no RPC and looks like missing data.
+
+Fix:
+
+- Give each placed instance a unique key consistent with the table rows; verify values per point in runtime Lua after a fresh PIE.
 
 ## Teaching Answer Checklist
 

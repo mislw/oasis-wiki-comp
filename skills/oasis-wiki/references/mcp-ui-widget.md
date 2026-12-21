@@ -422,6 +422,21 @@ end
 
 - Prefer adding widgets that Lua owns from the start. When extending a shared official widget (for example a shop purchase popup), use the fallback above and verify in PIE.
 
+## Rebinding After An Art Rework
+
+When the artist replaces a WidgetBlueprint skin, the existing Lua is the behavior contract: map the new tree onto the old callbacks, data owners, and refresh functions. Do not add, remove, or change gameplay rules while rebinding.
+
+1. Dump the new tree with names, classes, and `bIsVariable` (use the safe read pattern in `pitfalls.md` → Widget Dump Script Kills The Editor), then list every widget name the old Lua touches (button handler tables, `GetWidgetFromName("...")` literals, annotation block).
+2. Reconcile the two lists into four buckets: present, missing, renamed, class-changed. Only missing and class-changed entries need code work; present entries usually need nothing.
+3. Expect these art-side changes in a rework:
+   - Static duplicated cards become `ReuseList2` + an Item WidgetBlueprint (`ItemClass`). Bind clicks in `OnAfterNewItem` and read the old per-card children with `CardItem:GetWidgetFromName(...)`; keep the old `Button_Turret_N_OnClicked` callbacks and route them by index + 1.
+   - `Image` layers behind exclusive states become `WidgetSwitcher` children (selected/normal tab skins, plus/lock icons). Drive them with `SetActiveWidgetIndex` instead of per-layer `SetVisibility`, and define the index mapping beside the binding code.
+   - Label and value pairs are split: the label (`攻击力：`) stays a static `TextBlock`, the value control receives the number only. Do not write the label into the value control.
+   - A control the old Lua used as a status line may now be a section title (for example `TextBlock_Status` = `攻击角度预览`). Stop overwriting it and note that in the code comment.
+4. Value controls left at auto names (`TextBlock_8`) and not marked `Is Variable` are still reachable with `self:GetWidgetFromName("TextBlock_8")`; prefer that over renaming the asset, and verify the text actually updates in PIE.
+5. A custom Item instance (`Turret_Item_C`) has no `SetBrushFromTexture` and no `SetColorAndOpacity`; set its inner `Image_ItemIcon`, `TextBlock_Count`, and `Image_Selected_Light` instead of treating it as an Image.
+6. Syntax-check the Lua outside the editor (`lupa.LuaRuntime().compile(source)`), then verify in mobile PIE: list item count, click binding, slot icon and plus/lock state, detail values, and the tab switcher.
+
 ## Create UI Textures Programmatically
 
 For generated icons or padded source art, create the texture directly instead of importing a PNG:
@@ -442,6 +457,7 @@ t.save_package()
 ```
 
 - `create_texture` takes exactly five arguments: package object, asset name, width, height, BGRA bytes. The first argument must be a package from `get_or_create_package`, not a path string.
+- Complex properties such as `WidgetStyle` cannot be assigned directly (`Complex property 'WidgetStyle' cannot be assigned directly`); use `ObjectToolset` `GetProperties` / `SetProperties`. A failed write can leave earlier edits in memory, so re-inspect the tree before retrying. `FVector2D` / `FLinearColor` fields are lowercase in Python.
 - First creation can silently drop alpha (transparent pixels read back with A=255). Setting `CompressionNoAlpha=False` and writing the source data again after the compression settings fixes it; verify by reading back a transparent corner pixel.
 - Pixel format is raw BGRA. Read back with `texture_get_source_data()` and compare the length to `width * height * 4`.
 - For small icon batches, prefer this path over `import_asset`: a batch import of generated icons blocked the editor long enough to time out in this build. If `import_asset` is unavoidable, import one file at a time and verify the asset exists on disk before the next.
@@ -489,7 +505,7 @@ Use a **Designer-first** verification ladder and report each level independently
 
 Do not call a property readback a visual pass. Do not call a Designer screenshot a functional pass. For layout and style iterations, capture and approve the Designer result before starting mobile PIE unless the defect is runtime-only.
 
-Always compile, save, reload, and inspect:
+Always compile, save, reload, and inspect (`ue.compile_blueprint(bp)` is the usual step for non-UGC Blueprints; for a `UGCWidgetBlueprint` in this build it carries a crash risk, so save with `bp.save_package()`, check `bp.get_outer().package_is_dirty()`, and verify in a fresh PIE/Designer instead):
 
 ```python
 ue.compile_blueprint(bp)

@@ -1,12 +1,14 @@
 ---
 name: careat-exp-orb-drop-global-message
-description: CarEat 经验球（动力核）全链路：击杀掉球→磁吸→背包→吞噬换经验→升级加属性，含 Car_Core/Car_Level 表与遗留缺口
+description: 击杀掉球→磁吸→背包→吞噬→升级加属性全链路；12-18 起掉落改走 Stage_MonsterSpawner、MonsterDrop 注销、背包 ID 读 UGCObjectMapping
 metadata:
   node_type: memory
   type: project
   originSessionId: 3a137e73-4598-4a3b-bb7f-aef3187aa217
-  modified: 2026-12-03T08:58:34.191Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
+
+> **2026-12-18 起已变更**：怪物掉落不再读 `MonsterDrop`（旧 `ListenMonsterKilled` 逻辑在 `UGCGameMode.lua` 已注释注销），改由 `Stage_MonsterSpawner` 刷怪点表按 `StageID+PointID` 驱动；动力核进 V2 背包读 `UGCObjectMapping`（`CarLevelConfig.GetBackpackItemID`，物品 8310000/1/2），不再写死 ID；`Car_Core` / `Car_Level` 改每级增量（`Car_Level` 108 行，车型名来自 LevelName）。详见 [[careat-drop-spawner-and-core-id-2026-12]]、[[careat-car-model-upgrade-2026-12]]。下文 2026-11-26 的口径（单行 Car_Core、10 行 Car_Level、MonsterDrop 掉落）为历史记录。
 
 CarEat 的经验球 2026-11-26 定了口径统一叫「动力核」，玩家可见的物品名叫「初级动力核」（保留「初级」前缀，以后好加中级/高级）；代码标识符仍是 `ExpOrb*` 不改。整条链路 2026-11-26 核过代码 + MCP 查表（最后提交 53c1500bd「接入经验球与临时升级属性」，之后的清理改动未提交）。
 

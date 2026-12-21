@@ -1,11 +1,11 @@
 ---
 name: agent-desktop-computer-use
-description: 本机已装 agent-desktop（UIA 桌面自动化 CLI+MCP），可读写 Windows 应用控件树；UE 编辑器无 UIA 树
+description: desktop_* 工具读写 Windows 应用 UIA；UE 编辑器无 UIA 树
 metadata:
   node_type: memory
   type: project
   originSessionId: 6238c4fc-371f-418e-b3ea-4f051fad7276
-  modified: 2026-11-17T01:50:49.828Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 2026-11-13 在用户要求下部署了 vercel-labs/agent-desktop（v1.3.0，Windows UIA）。

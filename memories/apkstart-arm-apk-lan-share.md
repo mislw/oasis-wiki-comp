@@ -1,10 +1,10 @@
 ---
 name: apkstart-arm-apk-lan-share
-description: ApkStart 模拟器跑不了 ARM-only 的 UE4 手游（x86_64 镜像转译崩溃）；局域网发 APK 给手机的方法
+description: x86_64 镜像转译崩溃；附局域网发 APK 方法
 metadata:
   node_type: memory
   type: reference
-  modified: 2026-11-17T01:50:20.299Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: 4c10aa8c-0822-4222-b388-6487505c5c9b
 ---
 

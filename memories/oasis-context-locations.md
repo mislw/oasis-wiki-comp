@@ -1,10 +1,10 @@
 ---
 name: oasis-context-locations
-description: 接手前先读的三处历史：Codex 记忆库、oasis-project-cache 项目知识、Claude 会话 jsonl
+description: Codex 记忆库、oasis-project-cache、Claude 会话 jsonl 三处先读
 metadata:
   node_type: memory
   type: reference
-  modified: 2026-11-24T00:45:40.460Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 

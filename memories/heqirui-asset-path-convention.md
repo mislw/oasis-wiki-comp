@@ -1,11 +1,11 @@
 ---
 name: heqirui-asset-path-convention
-description: 睿哥=HeQirui（RedCliff 主力）的资产路径写法：GlobalConfig 定义时转全路径，使用处直接加载，不做兜底
+description: 定义时转全路径，使用处直接加载，不做兜底
 metadata:
   node_type: memory
   type: reference
   originSessionId: 95f19dc6-eee9-4bfe-b908-42ba722619d9
-  modified: 2026-11-16T06:19:43.356Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 **睿哥 = HeQirui**，RedCliff 工程 Lua 提交最多的人（278 次），主战场 `Script/Blueprint/UGCPlayerController.lua`、`UGCGameMode.lua`、`Script/GameConfigs/GlobalConfig.lua`。

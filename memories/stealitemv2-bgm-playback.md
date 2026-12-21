@@ -1,11 +1,11 @@
 ---
 name: stealitemv2-bgm-playback
-description: 启灵全局BGM播放链路、PlaySound2D对BGM资源无声必须用PlaySoundWithLoop挂本地PC、bank被GC卸载的根因与修法
+description: PlaySound2D 对 BGM 资源无声，必须 PlaySoundWithLoop 挂本地PC；bank 保活；资产名=事件名
 metadata:
   node_type: memory
   type: project
   originSessionId: 81a4e3cd-214a-4a07-81b5-4cda93fb3b37
-  modified: 2026-11-30T01:21:25.662Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 启灵（StealItemV2）全局 BGM 的坑，2026-11-27 首次定位，2026-11-30 复查补全。

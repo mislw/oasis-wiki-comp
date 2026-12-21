@@ -1,10 +1,10 @@
 ---
 name: git-workflow-rules
-description: 提交纪律：只在用户明确要求时 commit；提交前按约定恢复编辑器生成文件，并抽查批量重存是否回退了别人的资产修复
+description: 只在明确要求时 commit；提交前恢复编辑器生成文件并抽查批量重存
 metadata:
   node_type: memory
   type: feedback
-  modified: 2026-12-07T03:37:48.728Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 

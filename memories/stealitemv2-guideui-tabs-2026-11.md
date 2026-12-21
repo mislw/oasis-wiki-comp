@@ -1,11 +1,11 @@
 ---
 name: stealitemv2-guideui-tabs-2026-11
-description: 游戏说明三页签（属性说明/共护玩法/下次不弹出复选框）实现状态、PIE 验证结论与待决策项
+description: 属性说明/共护玩法页已提交；更新奖励入口失联待决策
 metadata:
   node_type: memory
   type: project
   originSessionId: ee1b53bf-5878-4cdb-8b1d-a2aee34c879f
-  modified: 2026-11-17T09:08:31.667Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 StealItemV2「游戏说明」按启灵玩法优化对表（`~/.codex/oasis-project-cache/StealItemV2-cde98a3b2ab9/docs/20261027-启灵玩法优化对表/qiling.md` 第 19-35 行）新增 属性说明 / 共护玩法 两个页签 + 新手弹窗「下次不弹出」。

@@ -1,10 +1,10 @@
 ---
 name: stealitemv2-match-team-size-10
-description: StealItemV2 匹配改 10/8/6/4/3/2/1 档并补 10 队伍槽位（提交 124ec770e）；服务器只能 4 人的根因是小队玩家数量
+description: 10/8/6/4/3/2/1 + TeamID2PlayerKey；只能 4 人的根因是小队人数
 metadata:
   node_type: memory
   type: project
-  modified: 2026-11-17T01:49:57.776Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: 4c10aa8c-0822-4222-b388-6487505c5c9b
 ---
 

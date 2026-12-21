@@ -1,11 +1,11 @@
 ---
 name: careat-boost-skill
-description: CarEat 加速技能从 RPC 改成独立技能 Skill_CarBoost（自动油门+车头车尾粒子），以及 CONFIG 大迁移
+description: Skill_CarBoost 独立技能+自动油门+车头车尾粒子；86 个 CONFIG 迁 GlobalConfig；12-03 已停用撞击伤害
 metadata:
   node_type: memory
   type: project
   originSessionId: 149cd2ee-dee1-429b-ace2-6a2c2c3dc18d
-  modified: 2026-12-04T10:21:00.798Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 CarEat 加速技能 2026-11-27 从「按钮 + ServerRPC」改成独立技能。

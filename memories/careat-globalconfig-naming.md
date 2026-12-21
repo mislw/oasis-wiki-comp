@@ -1,11 +1,11 @@
 ---
 name: careat-globalconfig-naming
-description: CarEat GlobalConfig 命名规范——PascalCase 全局名、不加 CONFIG_ 前缀，与赤壁/启灵一致
+description: GlobalConfig 用 PascalCase 全局名、不写 CONFIG_ 前缀；小配置并 GlobalConfig 分区，要策划调的数值/进阶表走编辑器 DataTable
 metadata:
   node_type: memory
   type: project
   originSessionId: c3e025e1-f2f7-4de0-b992-f167a5910366
-  modified: 2026-12-03T03:55:54.336Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 CarEat 的 `Script/GameConfigs/GlobalConfig.lua` 是数值和开关的唯一落点，按功能分区（变身/驾驶/加速/碾压/贴坡/相机/场景/车痕/炮塔/怪物/动力核/主界面）。
@@ -16,4 +16,6 @@ CarEat 的 `Script/GameConfigs/GlobalConfig.lua` 是数值和开关的唯一落�
 
 **How to apply**：新增配置直接写 PascalCase 全局；Asset 路径类带 `Path`/`Paths` 后缀（`PlatformTurretClassPath`、`TurretMeshPaths`），避免和 `self.XxxClass` 这类成员字段混淆。改配置名要全项目替换，Lua 全局是运行时查表，漏改不会报编译错、只会 nil。
 
-相关：[[careat-turret-shell-fx]]、[[careat-boost-skill]]
+**配置落点（2026-12-17/18）**：小额开关/数值直接写 GlobalConfig 分区（如掉落倍率特权 417 起、新手礼包 431、炮塔十连展示 459 起、炮位解锁 289~306、`TurretMergeNeedCount=4`）；独立的小 Config 文件（原掉落倍率/新手礼包/十连展示 helpers）并入 GlobalConfig 并删文件、同步 `UGCLuaBindFiles.txt`。**要策划调的数值/进阶表走编辑器 DataTable**（`Car_Forge`、`Car_Level`、`Car_Core` 等），不硬编码在 Lua（用户 12-18 对熔铸明确要求）。
+
+相关：[[careat-turret-shell-fx]]、[[careat-boost-skill]]、[[careat-forge-system-2026-12]]、[[careat-ui-guide-shop-2026-12]]

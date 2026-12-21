@@ -1,8 +1,9 @@
 ---
 name: ugc-alive-player-num-ui-gamemode
-description: 左上角官方「剩余/淘汰」计数的源头是 GameMode GlobalSettings.bAlivePlayerNumEnabled，Lua HideWidget/WidgetLayout 压不住
+description: 源头是 GameMode bAlivePlayerNumEnabled，Lua 压不住
 metadata:
   type: reference
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 和平主界面左上角「剩余 N｜淘汰 N」（及「人数」）= MainControlUI 的 `CanvasPanelSurviveKill`（子块 `CanvasPanel_2` 剩余、`CanvasPanel_KillPanel` 淘汰、`CanvasPanel_IslandPeople` 人数）。

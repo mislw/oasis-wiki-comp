@@ -1,11 +1,11 @@
 ---
 name: user-profile
-description: 用户身份：项目负责人（git 用户 owner），RedCliff（赤壁）负责人/开发，同时主导 StealItemV2（启灵）
+description: 用户身份与偏好：罗佳伟（git Luojiawei），CarEat 当前主项目 + RedCliff 主力 + StealItemV2 主导；回复一律中文
 metadata:
   node_type: memory
   type: user
   originSessionId: f3beda03-6303-4572-996b-8d786caf634a
-  modified: 2026-11-30T01:23:39.816Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 用户是项目负责人，Git 提交用户名为 `owner`，同时在多个 UGC 项目里担任主力开发：

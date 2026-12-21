@@ -1,11 +1,11 @@
 ---
 name: careat-main-line-levels-2026-11
-description: CarEat 新策划案（主线关卡页签，2026-11-16 版 + 11-19 汇总文档改版）核心规则与和旧案/现状的差距；详细对齐文档在 codex 项目缓存 planning/main-line-levels-2026-11-17.md
+description: 每关一场景/整堆刷怪/动力核入包/战力解锁；MapMode=0 是最大风险
 metadata:
   node_type: memory
   type: project
   originSessionId: 542f55b2-f606-4002-a70a-12549c2e45d2
-  modified: 2026-11-19T02:21:58.913Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 2026-11-16 收到微信文件《策划案.xlsx》（sha256 1cf83ee3…），单页签「主线关卡」+ 一张主界面示意图，是**对旧案（2026-11-09 四图六段+残骸吞噬）的改版**。逐项核对文档：`C:\Users\Administrator\.codex\oasis-project-cache\CarEat-5ec51d1fd714\planning\main-line-levels-2026-11-17.md`（已登记 planning.tsv）。

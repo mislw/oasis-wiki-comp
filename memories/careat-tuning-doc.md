@@ -1,10 +1,10 @@
 ---
 name: careat-tuning-doc
-description: CarEat 策划调参手册（腾讯文档，2026-11-12 已建）与八个分类；调参入口变了要同步更新
+description: 腾讯文档 DYmZjaGVLQWx6VGtu，八类参数；入口变了要同步
 metadata:
   node_type: memory
   type: reference
-  modified: 2026-11-24T00:44:53.353Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 

@@ -1,11 +1,11 @@
 ---
 name: oasis-mode-archive-system
-description: 全服存档 UGCModeArchiveSystem 官方灰度文档已沉淀到 oasis-wiki references/wiki，先读那里再写代码
+description: 官方灰度文档已沉淀到 oasis-wiki references/wiki
 metadata:
   node_type: memory
   type: reference
   originSessionId: 2c242584-dc22-4f31-8169-924e2c06d488
-  modified: 2026-11-20T02:57:10.808Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 官方 1.39（1.39.13.16220）新增的全服存档，接口类为 `UGCModeArchiveSystem`（玩法维度数值存档，同一玩法所有 DS 局共享）。官方只给了一份《【对外版本】全服存档机制 - 灰度专用》docx（2026-11-20 收到），同步的官方 Wiki 还没有独立文章、`官方API参考手册.md` 也没有该类条目。

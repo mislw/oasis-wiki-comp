@@ -1,11 +1,11 @@
 ---
 name: ugc-drop-unified-pattern
-description: 前辈惯例：所有掉落统一放 Script/DropItemMgr.lua + Script/GameConfigs/DropItemConfig.lua，不按怪物/来源拆模块
+description: 前辈惯例：DropItemMgr + DropItemConfig 两个文件，不按来源拆模块
 metadata:
   node_type: memory
   type: feedback
   originSessionId: 26a7fa72-3795-404c-b276-a70e2e560fa8
-  modified: 2026-11-26T07:28:08.236Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 掉落相关逻辑不要按来源拆成多个小模块（比如 MonsterDrop、RewardDrop 各写一份）。前辈（黄哥 Huangyingxin 等）在所有工程里都是固定两个文件：`Script/DropItemMgr.lua`（刷物品：`SpawnItems` / `SpawnItem`，带随机散点、可设 LifeTime）和 `Script/GameConfigs/DropItemConfig.lua`（配置：`ItemKey` 分类 + `ItemsGroup[Key][GroupId]`，组内 `Pro` 概率、`Weigth` 权重，`GetDropItems(Key, GroupId)` 返回 `{ItemID, Count}` 列表，文件末尾自己调 `InitConfig()`）。

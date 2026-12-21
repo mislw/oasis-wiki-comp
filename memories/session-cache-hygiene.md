@@ -1,11 +1,11 @@
 ---
 name: session-cache-hygiene
-description: 用户确认的会话/缓存成本规则：新任务新会话、离开前 compact、少开并行会话、别中途改 MCP
+description: 新任务新会话、离开前 compact、少开并行会话、别中途改 MCP
 metadata:
   node_type: memory
   type: feedback
   originSessionId: 9aed9095-226a-4235-9fd0-7120c5edfbcc
-  modified: 2026-10-21T07:38:53.079Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 用户（2026-10-21）同意按这四条控制未缓存输入成本：

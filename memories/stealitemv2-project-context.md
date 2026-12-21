@@ -1,11 +1,11 @@
 ---
 name: stealitemv2-project-context
-description: StealItemV2（偷鸡2/启灵）项目背景 — 用户主导、与黄哥(Huangyingxin)共同开发，含仓库结构、核心系统地图
+description: 用户主导 + 黄哥共同开发，单体大仓按路径过滤，核心系统地图
 metadata:
   node_type: memory
   type: project
   originSessionId: 849e88b0-ea87-4f2f-8224-32e7f91d2fce
-  modified: 2026-10-26T00:43:09.066Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 StealItemV2 = 「偷鸡2」，正式游戏名**【幻影偷鸡手：启灵】**，版本/提交前缀用【启灵】（仙侠换皮，关键词：御剑飞行、剑丸、灵俑、灵兽、仙值）。数值策划案是腾讯文档《幻影偷鸡手：启灵》数值文档V1（9 个页签：灵兽数值、轮回数值、中央区、商业化、开服活动-山海开阁庆典、共互区概率、参数与概率、异变数值、离线收益）。用户主导，与**黄哥 = Huangyingxin**（3374942186@qq.com）共同开发；StealItemV2 目录提交统计：owner 104 次、Huangyingxin 90 次，其余为美术/地图（ShaoSheng、fugui、yeda）。

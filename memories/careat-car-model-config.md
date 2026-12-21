@@ -1,10 +1,10 @@
 ---
 name: careat-car-model-config
-description: CarEat 车型配置表 CarModelConfig：一个车型一行（车壳/变换/车盒/胶囊/炮位挂点/主炮/车痕），换车型只加数据不改逻辑
+description: 一车型一行：车壳/车盒/胶囊/6 炮位挂点/主炮/车痕/PartMounts 挂件点；胶囊 500/250、悬挂骨会跟轮子转、R_hang4 与 1 号炮位冲突
 metadata:
   node_type: memory
   type: project
-  modified: 2026-12-14T01:48:22.207Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: f9ca26ab-d1c9-48e9-8241-799a9ef5e38a
 ---
 
@@ -13,7 +13,7 @@ metadata:
 **一个车型 = 一行数据**，字段：
 - `szMesh` / `szAnim` / `MeshTransform`：车壳网格、动画、相对角色变换（美术原值；胶囊压矮的补偿由变身 Buff 按 `BoxExtent.Z` 自动加）。
 - `BoxExtent`：车盒初值，也决定车壳和相机高度补偿；Pawn 量到车壳后会按实测包围盒重设车盒。
-- `Capsule`：半径/半高，不填走 GlobalConfig 的 `CarCapsule*`；半高决定角色原点离地。2026-12-10 起按车型配：1 阶皮卡 **500/500**、2 阶缩小车 **250/250**（早期 240 是旧值，见 [[careat-car-movement-and-collision]]）。
+- `Capsule`：半径/半高，不填走 GlobalConfig 的 `CarCapsule*`；半高决定角色原点离地。2026-12-15 起 1~12 阶统一 **500/500**（2 阶缩小车 250/250 的占位已改回和 1 阶同尺寸，只换色，见 [[careat-car-model-upgrade-2026-12]]）。
 - `PartMounts`：挂件挂载点预设（2026-12-11 加）。等级表 `PartBone` 填挂点名；`szBone` 不填就按挂点名当骨骼名，`Offset` 是相对该骨骼的模型坐标（厘米，乘车壳缩放前），`Rotation`/`Scale` 可选。`B_hang`/`C_hang` 是美术蓝图验证过的车体挂点，零偏移直接贴。
 - `RigHalfSize`：网格包围盒不准的车型填实测半尺寸（装甲车网格比车身大一倍，填 310/233/175）。
 - `tbTrail`：车痕后轮位置（相对车壳中心，`fRear` 负=车尾、`fSide` 左右、`fScale` 宽度）。

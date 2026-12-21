@@ -1,10 +1,10 @@
 ---
 name: careat-carcannon-autotarget-damage
-description: CarEat 战斗侧结论合集：战车炮/头部炮台/车怪 AI/刷怪点/寻路配置，含炮口高度打不中与自伤过滤的坑
+description: 战车炮/头部炮台/车怪/刷怪点/寻路；12-10 主炮 0.5s CD、攻击力100%、纯抛物线；怪物索敌/命中按胶囊、模型只放大 Mesh（Elite_4 缩放 15× 胶囊仍 90/24）
 metadata:
   node_type: memory
   type: project
-  modified: 2026-12-14T01:48:50.915Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -88,3 +88,23 @@ metadata:
 
 ## 工程约定
 本工程资产挂载在 `/CarEat/Asset/...`（不是 `/Game/...`）；Python 环境只有 `unreal_engine as ue`，没有 `unreal`，`skeleton_*`/`pskill_*` 是 UObject 方法。
+
+## 2026-12-15 主炮平飞对齐炮口（车型全尺寸后二次修正，最终版）
+- 车型 1~12 统一全尺寸后（车心离地 500、炮塔底座离地 481），旧的 `FlightHeight=280` 平飞高度比车顶炮塔低，客户端视觉又用旧炮口偏移 Pawn+176 在 0.05s 内追到 Z=382，观感就是"从车底开炮 + 炮弹拐弯"。
+- 实测全尺寸车炮口：`MainTurretComp`（Q_pao 网格 min-x 顶点 (-23.906,0.51,11.07) × 15 缩放）相对 Pawn 车心 **(前 326.5, 右 -9.5, 上 165.4)**；世界高度约车心+165.4（离地 ~665）。12-03 旧记录里的 z=423.2 口径作废。
+- 已改 `Skill_CarCannon` 资产：`LaunchStartPos.Offset.location` 和 SpawnParticle `AttachPos.Offset.location` 都设成 (326.5,-9.5,165.4)（Toolset SetProperties 改 CDO 后 `save_package`）。
+- 已改 `CarCannonShell.lua`：删 `FlightHeight/CollisionForward`，加 `MuzzleForward=326.5 / MuzzleRight=-9.5 / MuzzleUp=165.4`；`ApplyBallistic` 首帧把服务端弹体放到 `GetMuzzlePoint`（与技能出生点、客户端视觉起点完全一致），`ProjectileGravityScale=0`、纯水平 18000cm/s 直线飞 7000；服务端 `ReceiveBeginPlay` 调 `EnlargeHitBox` 把 `Box` 设为 `{X=15,Y=40,Z=210}` 向下补怪胶囊命中高度（普通怪 1005 胶囊半高 280/半径 210、顶离地约 560；碰撞盒底离地约 456，横向容差约 220，和旧低位轨迹相当）。1001~1004 小怪胶囊半高 52，旧轨迹本来也打不到。
+- PIE 验证：炮口 Emitter 世界坐标 = 期望炮口 rel Pawn (326.5,-9.5,165.4)；服务端/客户端弹体 Z 恒 768 直线飞（不再拐弯）；对 1005 路径直接命中掉血（60→20）。
+- 以后再改 `CarModelConfig` 车型尺寸或 `MainTurret` 挂点/偏移，要重算炮口并同步 Skill LaunchStartPos、SpawnParticle AttachPos、CarCannonShell 三个常量（运行时用 `MainTurretComp` 的 F/R/U ×15 投影到 Pawn 本地）。
+
+---
+
+## 附录：careat-monster-capsule-vs-mesh-scale
+
+结论：炮塔索敌（`BP_CarTurret` / `BP_CarTurretPawn` 的 `FindTarget`）、炮弹追踪（`CarCannonShell` / `BP_TurretShell`）、伤害命中都基于 `K2_GetActorLocation()`（= CapsuleComponent 中心）和胶囊碰撞。模型大小只由 Mesh 的 `RelativeScale3D` 决定，胶囊尺寸是组件属性，不会跟着缩放。
+
+典型例子 Elite_4：Mesh 缩放 15×，胶囊仍是半高 90 / 半径 24，瞄准点落在脚下，炮弹从身体穿过。
+
+**Why:** 2026-12-08 用户发现大模型怪锁的是脚下小胶囊，查代码确认索敌/命中链路没有读模型包围盒。
+
+**How to apply:** 修法三种：① 蓝图里直接改 CapsuleComponent 半高/半径，按 (新半高-旧半高) 上移 Mesh 相对 Z 让脚底贴地；② `MonsterBase` 里按 Mesh bounds 统一自动同步胶囊+偏移（适合多只怪都放大）；③ 不靠 Mesh 缩放，换原尺寸模型。注意 `BP_Monster_Car:EnforceMeshScale` 注释提到怪物系统运行时可能重置 Mesh 缩放，改蓝图缩放前先在 PIE 确认运行时实际缩放值。相关 [[careat-carcannon-autotarget-damage]]。

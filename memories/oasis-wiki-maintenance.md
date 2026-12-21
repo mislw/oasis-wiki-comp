@@ -1,10 +1,10 @@
 ---
 name: oasis-wiki-maintenance
-description: oasis-wiki skill 维护：只维护 Claude 副本、官方链接已迁新站 path_hash、同步脚本用 uv Python
+description: Claude 副本为维护源、Codex 副本镜像、私有（实为公开）仓库与官方链接同步、用 uv Python；2026-12-21 整理记忆与 skill
 metadata:
   node_type: memory
   type: reference
-  modified: 2026-12-14T01:51:58.178Z
+  modified: 2026-12-21T00:56:59.396Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -44,6 +44,7 @@ metadata:
 ## 私有仓库已同步（2026-12-14）
 提交 `791ee55` 推到 `origin/main`，18 个文件 +650/-8。内容：上周（12-07~14）会话沉淀的 6 条新坑（BindFiles 漏登记、胶囊半径和 > 攻击距离、挂件挂到悬挂骨/抢炮位、UMG 占位块/椭圆/方块字、抛物线只打落点、导入音效不是源文件）+ AGENTS.md 对应规则；顺带补上 12-10/12-11 没推的 `external-model-import.md`、SKILL.md/recipes/skill-evolution 更新。两份副本（`skills/oasis-wiki` 和 `src-tauri/resources/skill`）整目录覆盖，`node --test "tests/*.test.mjs"` 57 项全绿。
 注意：这次是"本地更新、仓库落后"（12-07 之后一直没推），不是仓库有独有内容；覆盖前已逐文件 diff 确认。
+同一天还把项目记忆镜像同步了：提交 `2bef9e2`，仓库 `memories/` 从 113 篇补到 126 篇，28 文件 +586/-52。做法是 `cp -f` 本地 memory 目录全部 md 到仓库 `memories/`，`diff -rq --strip-trailing-cr` 确认一致后提交。仓库 `memories/` 是单向镜像，没有仓库独有文件。
 
 ## 私有仓库已同步（2026-12-20）
 提交 `1be23aa` 推到 `origin/main`：只动 `memories/`（新增 `careat-performance-audit-2026-12-20.md`，补上 12-19 未提交的 `careat-planning-doc.md`、`careat-progress-2026-12-19.md` 及 `MEMORY.md` 索引）。`skills/oasis-wiki` 未改，VERSION 仍是 `1.260930.1`，四份安装副本不用重同步。公司电脑拉取该仓库即可看到。
@@ -56,6 +57,17 @@ metadata:
 - Codex 没把坦克交接等新记忆推上去，改用本地交接包。2026-12-20 深夜整理的 `careat-tank-muzzle-2026-12-20.md`、`careat-car-panel-componentization-2026-12-19.md`、`careat-progress-2026-12-20.md` 及索引更新先做本地提交 `9f707bc`；随后用户明确选择“照常推公开仓库”，已推到 `origin/main`（公开可见）。以后别默认它是私有仓库就往上推项目资料；推之前先确认仓库可见性。
 - 同晚另做了合并交接包 `D:\CarEat_Art\CarEat_MemoryHandoff_20261220.zip`（132 篇记忆 + Codex 坦克交接 + `Import-CarEatMemories.ps1`），作为公司电脑备用。
 - 本机 git credential manager 存有 `mislw` 的 GitHub 凭据（可推送）；仓库可见性调整需要用户明确同意。
+
+## 2026-12-21 整理记忆与 skill（仓库工作区已同步，未提交未推送）
+- Claude 记忆去重合并：手写记忆 154 篇并成 71 篇（旧文件正文作「附录：原名」保留在主题文件里），`MEMORY.md` 131 行、71 篇手写 + 43 篇 Codex 导入全部有索引且无悬空链接；Codex 导入的 `codex-note-*` / `codex-rollout-*` 不进仓库 `memories/` 镜像（与以前一致）。
+- `oasis-wiki` skill（Claude 为维护源，VERSION 仍 `1.260930.1`）：`pitfalls.md` 新增 4 节——`Editor Python Property Writes Fail, Apply Partially, Or Check The Wrong Package`、`Runtime-Created Components: Rendering, Per-Frame Motion, And Cleanup`、`Zero Gain Or Bypassed Computation Hides The Real Bug`、`Every Configured Point Reads The Same Table Row`，并在 `Table Or Struct Change Not Visible At Runtime` 补编辑器页签陈旧内存与 `reloadlua` 不换实例绑定；`mcp-integration.md` 补 start 超时/pending 别重发、`reloadlua` 不换方法绑定；`mcp-ui-widget.md` 补 `UGCWidgetBlueprint` 慎用 `compile_blueprint`、`WidgetStyle` 走 ObjectToolset、`FVector2D/FLinearColor` 字段小写、`get_outer().package_is_dirty()`；`mcp-datatable.md` 补加行要 typed `RowStruct()`、软路径字段传结构体实例、下划线字段 `_N_GUID` 内部名；`AGENTS.md` 加 4 条规则、`SKILL.md` 加 `Live Verification And Editor Python Traps` 小节。`check-skill-hygiene.ps1` clean；skill 自带 node 测试 6/7（既有 `__pycache__` 失败，改动前后一致），python 测试因本机隔离解释器缺 PIL 有 9 个导入错误（既有）。
+- Codex skill 整目录重同步，备份 `oasis-wiki.pre-1.260930.1-20261221-085601`（同日 08:52 另一会话还留了 `...-085227`）；Claude 与 Codex 逐文件一致。
+- 仓库 `D:\OasisCompanionBuild\git-sync\oasis-wiki-comp` 工作区已覆盖 `skills/oasis-wiki`、`src-tauri/resources/skill`、`memories/`（删除已被合并的旧记忆文件），`node --test "tests/*.test.mjs"` 57 项全绿。**未 commit、未 push**：仓库是公开的，等项目负责人确认。
+- Codex 同步：`memory_sync.py sync` 已跑，镜像 73 篇（71 记忆 + MEMORY.md），AGENTS.md 托管区块写明 72 条。
+
+## 官方 Version 52 待同步（2026-12-14 查到，未同步）
+线上已到 Version 52 / 2026-12-07 17:30，352 篇，本地快照停在上一个版本 350 篇。新增两篇：`回流机制说明`（ID 20483，`UGCPlayerStateSystem.QueryPlayerReturnInfos`，服务器专用、单次 200 个 UID、PIE 恒返回空表；阈值流失 14 天/回流保护 21 天）、`绿洲AIGC创作平台`（ID 20520）。
+**坑：`小地图`（ID 152）整篇正文被官方改成了 `xxx`**（2026-12-12 更新）。同步前必须把这篇回填成本地旧版本内容，否则整篇文档丢失。另：`UGC快捷栏支持枚举切换` 改到「进阶内容/GamePlay系统/物资系统/物资编辑器2.0」，背包UI开放「全屏」改「半屏」。论坛帖 21 篇无实质变化。
 
 ## 官方链接已迁新站（2026-11-16）
 

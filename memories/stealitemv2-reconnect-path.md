@@ -1,11 +1,11 @@
 ---
 name: stealitemv2-reconnect-path
-description: 偷鸡2 重连（退出回大厅再进/杀进程重连）流程要点与测试入口
+description: 重连会重建 PC 重跑读档；测试用客户端管理器重启
 metadata:
   node_type: memory
   type: project
   originSessionId: d02922d2-cf7a-4149-8f85-38de4a0e3ff5
-  modified: 2026-11-20T03:08:25.393Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 StealItemV2 里「玩家退出回大厅 → 再进同一局」走的是引擎重连：DS 侧重建新的 PlayerController（PC_2），`bFirstLoadData=false`，所以 `Action_PlayerLogin` 里的读档分支会**重跑一次**。

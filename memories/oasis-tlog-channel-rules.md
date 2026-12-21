@@ -1,11 +1,11 @@
 ---
 name: oasis-tlog-channel-rules
-description: 官方埋点三接口的通道与环境规则；1.39 未改，排查“改完没数据”先看通道和环境
+description: SendGameTlog 仅正式服、SendPgc 仅正式服、SendGrey 仅灰度且跑满一天；1.39 未改
 metadata:
   node_type: memory
   type: reference
   originSessionId: 4b33f366-a886-4d25-94c4-b35a7898c62d
-  modified: 2026-12-07T03:31:39.584Z
+  modified: 2026-12-21T00:48:20.000Z
 ---
 
 官方 wiki《自定义行为统计》（文档 20023，最后更新 2026-10-23；2026-12-07 核对 1.39 版本仍无改动）：

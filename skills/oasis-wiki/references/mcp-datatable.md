@@ -174,6 +174,18 @@ row2 = table.data_table_find_row('RowName').as_dict()
 
 For Chinese strings, use the Unicode-safe pattern in `mcp-integration.md`.
 
+Adding a row is not done with `data_table_modify_row` (it only edits existing rows):
+
+```python
+row = table.RowStruct()                 # must be a UScriptStruct instance, not a dict
+row.set_field('FieldName', value)       # internal field name from row.fields()
+table.data_table_add_row('RowName', row)
+table.save_package()
+```
+
+- For soft-path fields (`FSoftObjectPath`, e.g. icon/blueprint class paths), passing a plain path string to `data_table_modify_row` fails with `unable to set field`. Read the sub-struct from a row, set its `AssetPathName` (plus `SubPathString` if any), and pass that struct instance back to `data_table_modify_row`; then `save_package()` and read back.
+- Internal field names on UserDefinedStruct rows carry engine `_N_GUID` suffixes. For struct variables with underscores, set `VarName` with the suffix (`Item_Type_30_<hex>`) and put the clean display name in `FriendlyName`; otherwise Lua reads the field truncated at the first underscore and sibling fields collide.
+
 ## DataTable Freshness After A Change
 
 Saving a table or running an editor-level reload updates the asset in the editor, but an already-running PIE session keeps the values it loaded at startup. PIE does not hot-reload DataTable content.
@@ -184,6 +196,7 @@ After any row, struct, or table change:
 2. Stop the old PIE session and start a new one.
 3. Read the value from runtime Lua on the client or DS before reporting success.
 4. If the runtime value is still old, check the disk asset and the row content before assuming the save failed.
+5. If the editor tab shows old values while the disk file is already new (an external restore/merge happened while the tab was open), sync only the intended columns in the editor, save, read back with `data_table_as_json()`, reopen the tab, and start a fresh PIE. See `pitfalls.md` under `Table Or Struct Change Not Visible At Runtime`.
 
 ## UserDefinedStruct Schema Changes
 

@@ -1,10 +1,10 @@
 ---
 name: careat-car-movement-and-collision
-description: "CarEat 战车移动与碰撞：移速由角色属性驱动、变身胶囊半径 190 与车盒碾压方案、移动状态锁死\"走不动\""
+description: 移速走角色属性、车盒不挡移动只有胶囊挡、碾压伤害=攻击力50%、贴坡 CarTilt；12-15 修怪不攻击/前方有怪开不动/侧边经过被撞到（均 PIE 验证）
 metadata:
   node_type: memory
   type: project
-  modified: 2026-12-14T01:48:12.463Z
+  modified: 2026-12-21T00:48:20.000Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -124,5 +124,23 @@ UGC 怪物移动阻挡日志 `[GenericCharacterMoveBlock]` **只按角色胶囊�
 - 12-09 试过"车盒挡墙/射线防穿模"第二版（`CarBodyBlock.lua`）仍回退并整个删除；12-10 用户自己解决了穿膜，明确说"穿膜的问题我解决了"，剩下的是**怪碰到车后来回抽搐**。别再从头重做防穿模。
 - 抽搐/不攻击的实测链条（12-10，服务端数据）：狼黑板 `AttackDistance=400`，车胶囊半径 500 + 狼胶囊 140 = 635，怪物理上只能靠到 635，永远差 235 到不了攻击距离 → 一直顶车壳、速度掉 0、挡-滑-再走。把 `AttackDistance` 临时改 700 后怪在 635 就停住（停走逻辑没问题），但技能 `PESkillTask_TakeDamage` 仍然 `GetSelectTargetActor Num=0` 选不到车，不结算伤害。**这属于怪物侧（技能目标选取/仇恨链），归黄哥**，车侧能改的只有胶囊尺寸和判定口径。
 - 12-10 试过的 `CarMonsterPassThrough` / `CarPush*` / 减速缓冲（`ChaseDecelerateDist`）全部按用户要求回退；`BP_Monster_Car.ChaseStopDistance` 也恢复 400。当前工作区只剩 `CarModelConfig` 的胶囊配置。
+
+## 2026-12-15 怪不攻击根因与修复（PIE 已验证）
+- 根因：`BT_Monster` 攻击分支 `Generic_NavMoveTo` 的 StopRadius 引用 `AttackDistance` 且 `StopRadiusIncludesAgentRadius=True`，怪停在 AttackDistance+怪胶囊半径+寻路容差（Normal_5：1000+210+~16≈1226）；而 CastMainSkill 的 CheckDistance(OverlapAgentAndGoal=True) 判定阈值只有 AttackDistance+怪胶囊半径（≈1210），永远差十几厘米，怪围在 1226 不施法。把怪挪到 1200 内才会攻击（Normal_5 每 2s 111；Elite_4 每几秒 11，射程上限约 1450，1500 打不到）。
+- 修复：① `/CarEat/Asset/AI/Monster/BT_Monster` 攻击分支 NavMoveTo 的 `StopRadiusIncludesAgentRadius` 改为 False；② `MonsterBase.UpdateAttackDistance`（随 CheckRetreat 每 0.2s）按目标车 `CarBoxWorldExtent` 朝向算车心到车盒表面的射线距离 + 怪胶囊半径 + `MonsterStopGap(10)` 写回黑板 `AttackDistance`，并受玩家胶囊最小距离和 `MonsterAttackStopMax(1410)` 约束；两个常量加在 GlobalConfig「怪物」段。
+- 效果（PIE 实测）：Normal_5 停在车壳外沿：侧面/斜角 d≈842（atk 844）、车头 1381（atk 1401）；Elite_4 车头停在 1408（atk 1410）；停下稳定攻击掉血，车移动后重新追到新表面距离，无抽搐、静止时 CarRam 不误推。
+- 已知取舍：Elite_4 技能 1450 能打、1500 打不到，上限 1410 让它停在车头外 1410（胶囊边缘仍与车头重叠约 1.8m）；要贴齐需把 Elite_4 技能选目标范围提到 1600+。其余怪默认 AttackDistance=400，当前 7 关只用 Normal_5/Elite_4；以后启用别的怪要先确认技能射程 ≥ 停靠距离。
+
+## 2026-12-15 前方有怪就开不动：怪胶囊物理挡车（PIE 验证后已修）
+- 根因：CharacterMovement 只扫玩家根胶囊（1 阶 r=500），怪的根胶囊对 Pawn=Block（Normal_5 r=210、Elite_4 r=405），怪扎堆在车前时车被物理挡停（接触距离 710/905）。车盒 `CarCollisionBox` 对 Pawn 只是 Overlap，不参与阻挡；碾压推怪靠服务端 `UpdateCarRam` 的带扫掠 `K2_SetActorLocation`，前面怪被后面怪扫掠挡住推不动，车速掉到 `<RamMinSpeed(400)` 后 `bRam` 失效、伤害停 → 顶死死锁。用户截图日志（11:24）：31.083 最后一次 CarRam Speed=543，之后无 CarRam 伤害，3.4s 后玩家被围死。
+- 修复：`UGCPlayerPawn:UpdateCarMoveIgnore`（ReceiveTick 里 0.2s 节流，双端跑）扫描 `MonsterBaseClassPath` 全部怪（跳过 `nSlot` 炮塔），对玩家 `CapsuleComponent:IgnoreActorWhenMoving(Monster, true)`，5s 清理失效引用。只影响车主动移动：怪怪仍互挡，怪自己移动仍被车胶囊挡，推离和伤害继续走 `UpdateCarRam`。核心 Pawn 改动必须重启 PIE，reloadlua 会把旧的属性委托打崩 DS。
+- 验证（全新 PIE，DS 快照）：把一只 Normal_5 放在车头正前 800cm 且锁住 CarRam 不推不伤，车从 20830 直行穿过怪中心 21630 到 22204，速度按 207→340→502→691→851→1000 正常加速（md 最低 20，与怪完全重叠），无任何减速，停在 22201 是 2 秒自动油门到点刹车。`IgnoreActorWhenMoving` 在 DS/客户端 Lua 都能调。
+- 取舍：车不再被怪挡，但怪也不再能给车当"墙"；若以后想让怪有实体阻挡感，只能在车侧自己做软阻挡（减速/推怪）而不是靠引擎碰撞。
+
+## 2026-12-15 侧边经过被撞到：矩形外扩判定 + 进入方向算错（PIE 验证已修）
+- 实测尺寸：车盒本体 1181×562（等于车模包围盒），普通狼胶囊 r=210（模型包围盒约 384×352×343），巨型狼人胶囊 r=405（模型约 706×553×631）；怪胶囊并不比模型大，问题在判定算法。
+- 原逻辑把车盒按 `fRadius` 同时往外扩成长方形（LimitSide=562+210=772），四个角最多少算/多算 √2 倍；而且撞入方向用「进盒前一帧位置相对车盒内框的外推方向」配 50° 锥，车直行时侧边的怪从膨胀后的前角进入会被当成正面撞上 → 侧边经过也掉血（设计本意是侧边只推不伤）。旧代码在 ly=742（离车侧 180cm，胶囊贴到车侧）直行经过必然 bHit=true。
+- 修复（`UGCPlayerPawn:UpdateCarRam`）：内盒边界 `BoxFront/BoxRear/BoxSide`（含前后余量），接触判定改为怪中心到内盒最近点的圆角距离 `fEdgeDist <= fRadius`；`bHit` 用接触点法线（nearest point 往外方向）与行进方向点积 ≥ cos50°；推出方向和穿透深度按圆角法线算，中心已进内盒的仍按最浅面推出。参数没动。
+- PIE 验证：正面放 Normal_5 照常掉血（CarRam 日志 Damage 3.0→5.0）；侧面 ly=742 放一只，车 1000 速经过把它横向推开 127cm、血仍是 100、`bHit=false`、无 CarRam 伤害日志。玩家血上限用 `UGCNativeGameAttributeType.Character_HealthMax/Character_Health` 才改得动（字符串 "Health" set 会被夹回）。
 
 相关 [[careat-camera-and-view]]、[[careat-chariot-parts-design]]、[[careat-wanderburg-collision-reference]]、[[careat-car-model-config]]。
