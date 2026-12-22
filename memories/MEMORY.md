@@ -40,6 +40,7 @@
 - [CarEat 战车面板 CarPanel 组件化](careat-car-panel-componentization-2026-12-19.md) — CarPanel/CarModelItem/CarStatRow、ReuseList2 模式、资源登记、单人 PIE 验证范围
 - [CarEat 性能审计 12-20](careat-performance-audit-2026-12-20.md) — 仅静态审计未改代码：刷怪全图存在、导航锚点×刷怪点、碾压每 0.1s 扫怪、炮塔各自全场景扫怪等 6+ 热点与三阶段方案
 - [CarEat 裂地坦克与主炮通用炮口](careat-tank-muzzle-2026-12-20.md) — 二阶 TK_Bind 适配、A_hang/Muzzle 约定、三路弹道偏移、履带 SpeedY、染色槽 1、验收清单；未实机验收
+- [CarEat 割草爽感实测与建议（12-22）](careat-satisfaction-playtest-2026-12-22.md) — PIE 脚本实测：开局 18 秒 10 杀、满速碾压 0 杀、碾压 ×3.1 可 2 秒连碾 6 只、吞噬 1→2 级攻击 80→484；六问题（碾压封顶/怪群分散/吞噬预览/技能解锁晚/打击感/HUD）+ 过载玩法 + 量化指标与 P0 优先级
 
 ## UGC 编辑器与工具链
 - [表/结构/属性库 MCP 操作](ugc-datatable-and-attribute-mcp.md) — 建 DataTable/结构体/行的已验证步骤、枚举项增删改、属性管理器 ue.ga_*、配置工作台 D:\tools\ugc-config-workbench、UGCObjectMapping 别删、AttributeKey 枚举改字符串 key
