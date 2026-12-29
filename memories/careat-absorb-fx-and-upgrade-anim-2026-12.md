@@ -53,3 +53,9 @@ metadata:
 - 没有「破车壳/碎块」模型，现在是隐藏旧壳 + 尘土/碎石粒子凑，要做真砸烂需要美术资源。
 
 参考 [[careat-camera-and-view]]、[[ugc-drop-unified-pattern]]。
+
+## 2026-12-22~28 补充
+- 升级横幅音效换成 AbsorbUpgrade（12-22）。
+- 升级气泡角标 70%（208×80 → 145.6×56），动画 `fPeriod=0.65`、振幅 `0.12`。
+- 12-28 吞噬升级扫光异常：`CarAbsorbUpgrade.lua:123` 报 nil `Frames`；`BorderSlot` 没有 `SetZOrder`，扫光改挂外层 CanvasPanel 同级并复制红牌布局；未干净重启验收。
+- 相关：[[careat-fx-audio-and-anim-fixes-2026-12]]、[[careat-ui-input-and-responsive-2026-12]]

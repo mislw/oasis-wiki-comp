@@ -39,3 +39,9 @@ metadata:
 **How to apply:** 策划给数值后只改 `Car_Model` 表；给外形后改 `CarModelConfig.Models[3..12]` 并登记 ReferenceAssetList；做车型 UI 时调 `ServerRPC_EquipCarModel`，展示拥有列表读 `PC.tbCarModelOwned`。
 
 相关 [[careat-car-model-config]]、[[careat-car-upgrade-recon-2026-11]]、[[careat-attribute-library]]。
+
+## 2026-12-22~23 补充
+- 下一级预览：`Struct_CarLevel.LevelDesc` 108 行补齐，PIE 全量校验 `LVDS_PASS 108/108`。
+- `Car_Level.NeedExp`、`Car_Forge.Atk` 改字符串走大数（[[careat-bignumber-2026-12]]）。
+- 外观造型解锁/皮肤规则见 [[careat-skin-and-vehicle-panel-2026-12]]。
+- 12-29 升级回满血（`ApplyCarLevelAttr(true)` → `SetHealth(HealthMax)`，未 PIE）见 [[careat-progress-2026-12-29]]。

@@ -32,3 +32,9 @@ CarEat 加速技能 2026-11-27 从「按钮 + ServerRPC」改成独立技能。
 **遗留**：2026-11-27 当时注释掉的平台/头部部件构建，到 12-03 已经整段删除，现在炮塔只走 `UGCPlayerPawn:UpdatePlatformTurrets`（服务端按炮位档位补建/清掉，挂了后跟车走，见 [[careat-car-model-config]]）。
 
 相关 [[careat-car-movement-and-collision]]、[[careat-chariot-parts-design]]、[[careat-main-flow-status]]。
+
+## 2026-12-24~25 补充：转向、HUD 特效
+- **加速转向**（12-24，Codex）：加速期间转向倍率调到 3.5x 等；转向角用 `math.atan(y,x)`（UGC Lua 没有 atan2）。
+- **加速 HUD 特效**（12-25）：新增 `CarBoostHUD.lua` + BoostFX 贴图，绑定在加速技能状态上；`SPEED_PEAK` 4.5 → 3.0。
+- 12-03 起撞击伤害已停用（上文），加速本身不再带撞击伤害。
+- 相关：[[careat-fx-audio-and-anim-fixes-2026-12]]、[[careat-progress-2026-12-29]]

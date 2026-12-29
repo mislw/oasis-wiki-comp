@@ -93,3 +93,8 @@ CarEat 自 2026-11-12 起只有官方第三人称自由视角，自建俯视相�
 - 要精细化就改成「只在受击回调里停当次」，不要全局禁用。
 
 相关 [[careat-camera-and-view]]、[[careat-carcannon-autotarget-damage]]、[[careat-hurt-smoke-particle]]。
+
+## 2026-12-22 补充
+- 复活相机拉近：`BP_TransformCar:InitCamera` 在 `carRespawnFX` 期间把 fade speed 调 1000，复活不拖沓。
+- 未解决：固定视角 ↔ 自由视角切换时拖动锁冲突（切到自由视角后拖动锁没释放/没接管）。
+- 资源路径相关：相机 `string.find` 判断场景对象 `:PersistentLevel.SM_Wall9 ` 结尾有空格，保留尾空格（[[careat-resource-paths-published-2026-12]]）。

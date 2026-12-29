@@ -144,3 +144,10 @@ UGC 怪物移动阻挡日志 `[GenericCharacterMoveBlock]` **只按角色胶囊�
 - PIE 验证：正面放 Normal_5 照常掉血（CarRam 日志 Damage 3.0→5.0）；侧面 ly=742 放一只，车 1000 速经过把它横向推开 127cm、血仍是 100、`bHit=false`、无 CarRam 伤害日志。玩家血上限用 `UGCNativeGameAttributeType.Character_HealthMax/Character_Health` 才改得动（字符串 "Health" set 会被夹回）。
 
 相关 [[careat-camera-and-view]]、[[careat-chariot-parts-design]]、[[careat-wanderburg-collision-reference]]、[[careat-car-model-config]]。
+
+## 2026-12-23 碰撞/碾参数重调（Codex）
+- 参数：`RamDamageRatio=1.0`、`RamMinSpeed=400`、`RamRampTime=0.2`、`RamHitAngle=60`、`RamBoostRatio=4.0`、`RamInterval=0.1`、`RamCooldown=0.9`。
+- 速度档：400→0.5、600→1.0、900→1.8、1200→2.5、1500→3.1。
+- 震屏 `RamShakeStrength=19/0.14`；侧撞 `SideTime=0.24`、`SideGap=260`；推挤 `PushScale={1,0.52,0}`。
+- 开局出生位 `CarStartOffsets` 4 个、双向 `IgnoreActorWhenMoving` 不互撞，见 [[careat-matchmaking-and-start-slots-2026-12]]。
+- 12-24 换车延迟 `CarModelSwitchDelay` 0.3 → 0.10，回弹 0.24（[[careat-spawner-and-performance-2026-12-23]]）。

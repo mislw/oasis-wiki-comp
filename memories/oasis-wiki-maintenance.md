@@ -4,7 +4,7 @@ description: Claude 副本为维护源、Codex 副本镜像、私有（实为公
 metadata:
   node_type: memory
   type: reference
-  modified: 2026-12-21T01:09:09.927Z
+  modified: 2026-12-25T06:25:01.568Z
   originSessionId: e3789790-da3f-4e06-ae71-a59ef92aedc6
 ---
 
@@ -65,9 +65,13 @@ metadata:
 - 仓库 `D:\OasisCompanionBuild\git-sync\oasis-wiki-comp` 工作区已覆盖 `skills/oasis-wiki`、`src-tauri/resources/skill`、`memories/`（删除已被合并的旧记忆文件），`node --test "tests/*.test.mjs"` 57 项全绿。用户确认后已提交 `365d6ee` 并推到 `origin/main`（公开仓库，2026-12-21）。
 - Codex 同步：`memory_sync.py sync` 已跑，镜像 73 篇（71 记忆 + MEMORY.md），AGENTS.md 托管区块写明 72 条。
 
-## 官方 Version 52 待同步（2026-12-14 查到，未同步）
+## 官方 Version 52 已同步（2026-12-25）
 线上已到 Version 52 / 2026-12-07 17:30，352 篇，本地快照停在上一个版本 350 篇。新增两篇：`回流机制说明`（ID 20483，`UGCPlayerStateSystem.QueryPlayerReturnInfos`，服务器专用、单次 200 个 UID、PIE 恒返回空表；阈值流失 14 天/回流保护 21 天）、`绿洲AIGC创作平台`（ID 20520）。
 **坑：`小地图`（ID 152）整篇正文被官方改成了 `xxx`**（2026-12-12 更新）。同步前必须把这篇回填成本地旧版本内容，否则整篇文档丢失。另：`UGC快捷栏支持枚举切换` 改到「进阶内容/GamePlay系统/物资系统/物资编辑器2.0」，背包UI开放「全屏」改「半屏」。论坛帖 21 篇无实质变化。
+
+2026-12-25 复查：线上仍是 Version 52，目录更新时间 `2026-12-14 16:16:05`，352 篇，12-14 之后没有新变动。12-14 16:14–16:16 刷了 5 篇 UpdateTime（`物品实例化数据`、`自定义拾取组件`、`资源导入`、`背包 / 物品 功能边界`、`绿洲启元Lua脚本开发指南`），逐篇核对正文无实质改动（`资源导入` 只多一个空行）。`小地图` 正文仍是 `xxx`。
+
+2026-12-25 已同步到 Claude skill：跑 `sync_official_wiki.py`（Version 52 / 352 篇 / 65 个生成文件），然后用备份里的旧 `小地图` 段（备份在 `%TEMP%\oasis-wiki-sync-20261225\wiki-backup`）完整回填了 `新手入门_游戏场景.md` 的 id:152 小节，旧正文和新文件其他小节都核对无损；本地额外文件（1.39版本_官方未发布、全服存档机制、官方宣讲会回顾、近期版本更新）不在清理清单里，同步后仍在（72 个文件）。Codex 副本已整目录覆盖并备份为 `oasis-wiki.pre-1.260930.1-20261225-142351`，逐文件一致。仓库 `oasis-wiki-comp` 的 `skills/oasis-wiki` 和 `src-tauri/resources/skill` 工作区已覆盖（22 个文件 M，`node --test "tests/*.test.mjs"` 57/57 绿），**未提交未推送**（仓库是公开的，推之前要用户确认）。VERSION 仍是 `1.260930.1`。
 
 ## 官方链接已迁新站（2026-11-16）
 
@@ -84,3 +88,11 @@ PYTHONIOENCODING=utf-8 "/c/Users/Administrator/.local/bin/python3.12.exe" script
 Oasis Companion（`D:\oasis\oasis-companion.exe`）最后一次实际 Workbench 使用是 2026-10-20，之后只随开机自启在后台跑；用户确认卸载。已静默卸载 MSI（`{A9EB4BD6-DB9D-464E-8806-B39BFCDCF063}`），清掉 `D:\oasis`、`AppData\Local\com.oasiswiki.companion` 和 Run 自启项。`scripts/check_companion_skill_versions.py` 现在返回 `status=blocked` + `Oasis Companion executable was not found`，这是预期状态，不代表 Skill 坏了；要恢复 Companion/Workbench 交付得重新安装。`~/.codex/ui-workbenches` 里的旧会话和 `~/.codex/skills/oasis-wiki` 没动。
 
 相关 [[oasis-context-locations]]、[[oasis-wiki-ui-pipeline-codex-only]]。
+
+## 2026-12-29 整理记忆与 skill（未提交）
+- Claude 记忆：Codex 新导入 5 篇 rollout（kYWo 改名 mechanical_octopus 并清掉旧 vehicle_skin_flight 文件、ROo5 吞噬升级扫光、hKKD 十连奖励横幅、MyxP violetraptor 恢复、kWrE 悬浮车六炮塔九挂件首模型）；新增 9 篇手写主题（`careat-progress-2026-12-29`、`careat-bignumber-2026-12`、`careat-matchmaking-and-start-slots-2026-12`、`careat-archive-reset-and-save-2026-12`、`careat-resource-paths-published-2026-12`、`careat-skin-and-vehicle-panel-2026-12`、`careat-spawner-and-performance-2026-12-23`、`careat-ui-input-and-responsive-2026-12`、`careat-fx-audio-and-anim-fixes-2026-12`）；把仓库独有的 `careat-satisfaction-playtest-2026-12-22.md` 拷回 Claude 目录；给 10 篇旧记忆追加日期段；改写 `MEMORY.md` 手写区。
+- `memory_sync.py`：`update_claude_index` 渲染时截断 title 22 字 / desc 30 字压索引；`MEMORY.md` 31.7KB → 22.9KB（192 链接，无悬空、无漏索引；210 行，超 200 行软线因为 Codex 条目 110 条）。已跑 `sync --prune`，33 项。
+- `oasis-wiki` skill（VERSION 仍 `1.260930.1`）：`pitfalls.md` 新增 10 节——Published Resource Paths、Looping Sound、Particle Color/Curve LUT、Mobile Combat Buttons/IsFocusable/二进制合并、Agent/Crowd Caps、SaveAssets 假成功、Reset Only Clears One Layer、Slot Types Without ZOrder、Submode Matchmaking PIE、Damage Source/Crit；`SKILL.md` Live Verification 补 4 条；`AGENTS.md` 补 4 条；`external-model-import.md` 补 Sculta 静态网格特效段。`check-skill-hygiene.ps1` clean；`check_companion_skill_versions.py` 仍 blocked（Companion 已卸载，预期）。
+- Codex 副本整目录重同步，备份 `oasis-wiki.pre-1.260930.1-20261229-093655`，逐文件一致。
+- 仓库 `D:\OasisCompanionBuild\git-sync\oasis-wiki-comp` 工作区：`skills/oasis-wiki` 与 `src-tauri/resources/skill` 已覆盖（均与 Claude 副本一致），`memories/` 镜像 85 篇（本次复制 25 篇）；`node --test "tests/*.test.mjs"` 57/57 绿。连同 12-25 的 22 个 wiki 文件改动一起**未提交未推送**；仓库是公开的，提交/推送要用户明确确认。
+- 相关：[[careat-progress-2026-12-29]]、[[agent-memory-sync]]。

@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 98c3d254-81a1-4313-a80e-5a4faa72cf85
-  modified: 2026-12-21T00:48:20.000Z
+  modified: 2026-12-25T03:58:33.896Z
 ---
 
 ## 附录：ugc-mobile-log-decrypt
@@ -31,3 +31,11 @@ metadata:
 **玩法包:** 手机端每个上架玩法缓存在 `Saved/UGC/<sub_mode_id>/core.pak`（sub_mode_id 从日志 `SwitchScene Fighting_<id>` / `Linimass Submode<id>` 行取）。把 core.pak 拷回本机后直接 Node 扫字符串即可验证某资产在不在包里（UE4 pak 文件名条目是 ASCII；`SM_ST_VH_ArmedCar011` 扫出 .uasset/.uexp 名但动画名 0 命中即没进包）。运行时工程内容通过虚拟路径 `../../..` + `UGCProjects/<MountId>/` 挂载，手机文件系统上并没有这个散文件目录。
 
 相关：[[careat-car-anim-reference-asset-list]]、[[ugc-mobile-log-decrypt]]
+
+## 12-25 新手机（此电脑显示 `QQ`，HUAWEI HMA-AL00）
+
+同版本 App 1.39.13.26394。12-22 还能正常打完，12-23 起这台机器上 StarFleet / StealItemV2 / CarEat 多个项目的会话都停在 `SwitchScene Fighting_` 后 0.1~0.2 秒的 `LogInit: Create !DynamicWdget ingame`（只在 CarEat 11:45 第一局正常、退出重进第二局又断），不是 CarEat 独有。产物在 `D:\tools\ugc-mobile-logs\2026-12-25\`。MTP 拷贝脚本见同目录 `pull_new.ps1`（注意别把 `$Dest` 参数和 `$dest` 变量同名，PowerShell 不区分大小写会被 `[string]` 约束成字符串）。
+
+## CarEat 手机端标识（12-23 拉取）
+
+sub_mode_id = `1419607569056410112`，日志里对应 `UGCProjectPath[/CarEat/]`、`吞噬战车`。12-22/12-23 两局 CarEat 都在 `SwitchScene Fighting_` 后 0.1~0.3 秒日志中断，最后一行是 `LogInit: Create !DynamicWdget ingame`（闪退特征）。12-23 拉取产物在 `D:\tools\ugc-mobile-logs\2026-12-23\`（`split_careat.js` 可按该 submode 切局）。

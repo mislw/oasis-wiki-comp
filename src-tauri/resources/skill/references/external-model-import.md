@@ -106,3 +106,9 @@ mesh.post_edit_change()
 mesh.save_package()
 mi.save_package()
 ```
+
+## Procedural Mesh Tools (Sculta) For Effects
+
+- Sculta (E:/sculta on this machine) is suited to static mesh effects: fixed-shape debris, shards, or decorative props exported as geometry.
+- Dynamic particle behavior (dissolve, smoke, animated sprite-like bursts) still belongs to engine particle systems; do not plan to author those as Sculta meshes.
+- Exporting a Sculta mesh into an Oasis project through the normal FBX/static-mesh import path has not been verified end to end; treat import as untested until a fresh PIE confirms it renders and its materials resolve.

@@ -714,6 +714,175 @@ Fix:
 
 - Give each placed instance a unique key consistent with the table rows; verify values per point in runtime Lua after a fresh PIE.
 
+## Published Resource Paths Break When Written As Project-Root Literals
+
+Symptoms:
+
+- Everything loads in editor PIE, but in a published/mobile build UI icons, models, particles, or skill assets silently fail to load.
+- Lua contains literals like `"/CarEat/Asset/..."` or `"/<Project>/Asset/..."`, sometimes inside config defaults or UI paths.
+
+Check:
+
+- Grep Lua for project-root literals (`"/<Project>/`) rather than assuming asset paths resolve the same way in editor and published builds.
+- Every runtime-resolved content path should be built through the official full-path helper (`GetUGCResourcesFullPath('/Asset/...')` in current projects) at the point of use.
+- Any resource referenced only by a Lua string still needs an entry in `ReferenceAssetList.txt`; missing registrations can pass editor PIE and fail in a packaged build.
+- Scene-object names matched with `string.find` are not asset paths: keep their exact text, including trailing spaces such as `":PersistentLevel.SM_Wall9 "`. Do not trim them while normalizing paths.
+
+Fix:
+
+- Convert Lua literals to the full-path helper, add the missing registrations, and re-check load in a fresh PIE plus a packaged/real-device run when path behavior is the question.
+
+## Looping Sound Keeps Playing After The Effect Ends
+
+Symptoms:
+
+- A noise (wind, engine, hum) starts on an impact or skill and never stops, even when ambient and weapon audio are muted.
+- Searching ambient/weapon config finds nothing; setting the event volume to zero "fixes" it, proving the source is a configured sound event.
+
+Check:
+
+- Trace every `PlaySoundAtLocation` / `PlaySound2D` call that uses a looping event (cloth-flap, wind, loop-tagged events). The return value is a playing sound ID that must be stopped explicitly with `StopSoundByID(id)`; there is no automatic stop tied to the hit animation length.
+- Store the ID and stop it on a timer slightly shorter than the perceived effect, plus a cooldown interval before allowing a new instance, so rapid repeated triggers do not stack.
+
+Fix:
+
+- Stop the returned ID, add a cooldown, and verify by triggering the hit several times and confirming the sound ends with no tail.
+
+## Particle Color Or Curve Edits Have No Effect
+
+Symptoms:
+
+- A particle parameter (color over life, scale, speed) was edited and read back correctly in the asset, but the effect still renders with the old color (for example red dust instead of sand).
+- Only some components of the same particle look wrong.
+
+Check:
+
+- Inspect `DistributionLookupTable` (the baked LUT) of every changed distribution. Editing `Table`/curves does not rebuild the LUT; the renderer samples the stale baked table.
+- Count how many distributions the effect has (multi-component particles can carry dozens) and rebuild each changed one.
+
+Fix:
+
+- Rebuild the lookup table for all edited distributions, save, and confirm visually in PIE; re-check after any batch edit.
+
+## Mobile Combat Buttons Steal Joystick Focus And Merges Erase The Fix
+
+Symptoms:
+
+- On mobile, pressing fire/absorb or another combat button makes the joystick stop steering or the button stays stuck.
+- A fix was made once, then a merge conflict on the WidgetBlueprint binary "resolved" it and the bug returned.
+
+Check:
+
+- For action buttons that should not take keyboard/gamepad/UI focus, read back `IsFocusable` on the actual widget and set it to `false` for the combat buttons only; keep normal clickable menu buttons focusable.
+- Verify the write with property readback and a save check (see `Editor Python Property Writes Fail, Apply Partially, Or Check The Wrong Package` and the `SaveAssets` entry below). A merged `.uasset` taken from the remote side silently drops local editor-made flags.
+- After any binary `.uasset` conflict, re-list the small editor-side changes made since the merge base and re-apply them by hand; do not assume the kept side contains them.
+
+Fix:
+
+- Re-apply `IsFocusable=false` in the editor, save, verify readback, and commit that asset separately so the change is easy to audit after future merges.
+- Joystick center drift after resolution/viewport change is a related problem: listen to viewport size/DPI changes on the player controller, call `SetJoyStickCenter(GetJoyStickCenter())` to re-center, and unbind in `EndPlay`.
+
+## Agent Or Crowd Caps Silently Stop Monsters
+
+Symptoms:
+
+- Monsters spawn and play idle animations, but past a certain count they never move or attack.
+- Individual AI logic checks out; only the count of active monsters matters.
+
+Check:
+
+- Check `CrowdManager` (or equivalent crowd/agent cap) `MaxAgents`; the default CDO can be 150, so the 151st agent gets no movement slot.
+- Distance-based activation/recycling must also account for per-spawner instance keys: streaming levels reuse the same `StageID`/`PointID` across instances, so key bookkeeping by placed instance, not by table row.
+- Recycled/despawned monsters are not kills: they must not trigger kill rewards, drops, or kill counters. If they do, or if you need them to, treat that as a separate design decision.
+
+Fix:
+
+- Keep active monster count under the cap, use per-slot cooldowns, and verify with a count sweep in PIE logs.
+
+## SaveAssets And Editor Python Writes Can Report Success Without Persisting
+
+Symptoms:
+
+- An editor Python script prints success after `SaveAssets` (or `save_package()`), but reopening or another tool sees the old value.
+- `load_object` with a single short name returns `None`; a property "set" call returns without error yet the widget behaves as before.
+
+Check:
+
+- In this editor Python environment the module is imported as `import unreal_engine as ue`; load objects with a full object path (`/Project/Asset/Folder/Asset.Asset`), not a bare asset name.
+- After saving, check `package_is_dirty()` / `IsDirty`, the `.uasset` file size and modification time, and read back the property through a fresh load or the property toolset. A zero exit status is not evidence of a write.
+- For widget/parent changes the real proof is a fresh PIE or reopened Designer, not the script log.
+
+Fix:
+
+- Save, verify dirty state, file mtime/size, and readback; restart PIE for anything that changes blueprint class defaults or bindings.
+
+## Reset Or Clear Only Clears One Layer
+
+Symptoms:
+
+- After a full data reset, one subsystem still shows old values (draw counts, inventory, titles) while attributes and level are back to defaults.
+- The reset "works" in PIE single session but old state returns after reconnect or another subsystem refreshes its UI.
+
+Check:
+
+- List every place that caches player progress: server archive fields, in-memory component caches, per-UID counters in save systems, and client-side UI/local caches. Reset must hit all of them, not just attributes.
+- Presentation-locked operations (draw animations, multi-step rewards) should queue state-changing actions behind an animation lock released by an explicit RPC, with a timeout fallback; otherwise a reset or draw finishing mid-animation installs stale items.
+- GM reset validation often checks fields the normal reset path does not set; keep verification fields consistent with the reset keys.
+
+Fix:
+
+- Clear archive + component caches + client UI in one flow and re-verify across a reconnect, not only in the same PIE run.
+
+## Slot Types Without ZOrder And Overlay Placement
+
+Symptoms:
+
+- Calling `SetZOrder` on a widget slot does nothing or errors because the slot type (for example `BorderSlot`) has no such method.
+- An overlay effect (glow sweep, flash) is created as a child of the wrong panel and is hidden behind another widget.
+
+Check:
+
+- Check the actual slot class before calling slot methods; only canvas slots expose `SetZOrder`.
+- To layer over a composed widget, mount the effect on a sibling of the target inside the outer `CanvasPanel` (or the parent panel that supports ordering), copying the target's layout anchors so it aligns.
+
+Fix:
+
+- Move the overlay to the correct parent and duplicate the target's layout, then verify in PIE at normal and enlarged scale.
+
+## Submode Matchmaking Configured But PIE Rejects The SubModeID
+
+Symptoms:
+
+- Starting PIE with `submode_id=<id>` fails with `PIE调试失败：项目设置中不存在 SubModeID=...`; runtime `SubUGCKey` stays 0.
+- In-game fill logic also over-recruits or behaves inconsistently across repeated requests.
+
+Check:
+
+- A submode used by matchmaking must exist in project settings/entry config for the PIE launcher; the config table row alone does not register it.
+- Team fill limits (`ApplyPlayerJoinLimitCount` and similar) accumulate per request; stop the previous pending request for the same team before issuing a new count, otherwise limits stack.
+- Multi-team spawn points need two-way `IgnoreActorWhenMoving` between vehicles so they do not collide at start, and logic for one owner moving must not block the other.
+
+Fix:
+
+- Register the submode in project settings before trying PIE; verify the runtime key is non-zero. Verify fill behavior by repeating join/leave cycles in one session.
+
+## Damage Source Or Crit Flag Lost Between Calculation And Display
+
+Symptoms:
+
+- Floating damage numbers cannot distinguish main cannon from turret hits, or crits show the same style as normal hits, even though the combat calculation knows the difference.
+- An error appears only for AI-controlled monsters in the damage calculation: a field read on a controller exists only on player controllers.
+
+Check:
+
+- Return structured results (`(damage, isCrit)` or a table with source tag) from the authoritative combat function instead of re-deriving source/crit in UI from context.
+- Guard player-controller-only fields with `IsPlayerController()` before reading them; AI controllers also reach damage calculation paths.
+- Guard optional references (health bar player key, persist component on server) that can be nil for AI or before replication.
+
+Fix:
+
+- Pass the source and crit flag through the return value, keep main-cannon floating text independent from aggregated turret text, and verify with both a player-fired shot and a monster-involved hit.
+
 ## Teaching Answer Checklist
 
 Before answering with code, make sure the answer says:

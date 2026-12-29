@@ -5,10 +5,17 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 0958b506-e6b6-49fa-a404-08b94a6b8979
-  modified: 2026-12-21T00:48:20.000Z
+  modified: 2026-12-21T09:00:42.855Z
 ---
 
-## 2026-12-20 更新（覆盖下文旧口径）
+## 2026-12-21 更新：物品 ID 映射进表
+
+- `Struct_CarTurret` 追加 int 列 `ItemID`（Lua 字段 `Row.ItemID`，0=未配），`Car_Turret` 11 行已回填：ID1 炮塔 T1Q1=1002、ID2 哨兵 1003、ID3 喷火 1004、ID4 火箭 1005、ID5 炮塔2 T1Q3=1008、ID6 炮塔(蓝) T1Q2=1007、ID7 炮塔3 T1Q5=1014、ID8 炮塔2(橙) T1Q4=1017、ID9 炮塔3(粉) T1Q6=1018、ID10 闪电 1019、ID11 冰能 1021。
+- `TurretConfig.Load()` 读 `Row.ItemID` 自动生成 `ItemIDByQuality[Type][Quality]`、`ItemIDByType`（每类最低品质行）、反向索引 `ByItemID`（重复 ID 打 `duplicate ItemID` 警告）；整表全 0 才回落 `LEGACY_ITEM_ID_BY_QUALITY`。`GetItemID` 会先确保 `Load()`；新增 `GetByItemID(id)`，`TurretDraw` 兜底改查它。
+- 改 `Car_Turret.ItemID` 即可换物品，不用改 Lua；UGCObject/ItemQuality 仍要单独配（ObjectID→Quality）。2026-12-21 PIE 客户端+DS 实测 11 行映射与反向查（1001/1006/1020 返回 nil）均正确。
+- 坑：`ue_pie doluastring` 里 `require("Script.GameConfigs.TurretConfig")` 重载模块曾让客户端断言崩（UObjectGlobals.cpp:796）；直接调全局 `TurretConfig.*` 正常。
+
+以下为 12-20 口径（物品 ID 现以 Car_Turret.ItemID 为准，Lua 表名保留但不再硬编码）：
 
 - 六品质：绿 1002 / 蓝 1007 / 紫 1008 / 橙 1017 / 红 1014 / 粉 1018（`TurretConfig.ItemIDByQuality`；Type 1~6 见 [[careat-turret-add-type-sop]]）。
 - **合成规则改为随机种类**：4 个同种同品质未装车库存 → 1 个品质+1 的随机种类（`GetTypesAtQuality` 池），产物可继续合成；旧的「4 合 1 同种下一品质」为历史。`TurretPanel:CanMergeAny` 同步改。
@@ -49,3 +56,11 @@ MainUI 里 `TextBlock_GachaCount`（材料数）和 `Image_GachaFly`（零件飞
 - 跨局存档：没接 UGCModeArchiveSystem，库存只在当局。
 
 相关：[[careat-turret-add-type-sop]]、[[careat-main-flow-status]]
+
+## 2026-12-21 大改：抽奖配置、成长与免费券（Codex）
+- `ItemQuality` 42 行；免费抽奖券 9000023 标 `NotForSale`；9 个池各自 `DrawCostID`；`GachaPoolUnlockDrawCounts` 每 100 抽一档解锁、首档 0、九档 800。
+- `Car_Turret` 42 行（物品 ID 3001–3042），`Type` 1–7；六品质对应三档成对 `{1,1,2,2,3,3}`，二三档暂复用一档资源（见 [[careat-turret-add-type-sop]]）；六品质伤害倍率 100/120/150/180/200/240%。
+- 奖励/安装时序（12-22）：`Server_DrawTenth` 动画锁 + `QueueTurretInstall`/`ReleaseTurretDrawInstall` + 20 秒兜底，见 [[careat-archive-reset-and-save-2026-12]]。
+- 抽塔自动装车：`TurretInventory.InstallAll`，有空位才装（12-22）。
+- 面板空态文案改「选中炮塔以查看详情」（12-23）；红点联动见 [[careat-ui-input-and-responsive-2026-12]]。
+- 抽奖面板入口按钮坐标 12-28 改 1402/728（`GlobalConfig.GachaLotteryButtonCenterX/Y`）。

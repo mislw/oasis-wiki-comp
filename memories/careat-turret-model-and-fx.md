@@ -89,3 +89,8 @@ CG035 炮塔特效命名：`P_CG035UGCM_Turret_<类型>_<档位>_<颜色>_<序�
 Lua 字符串里写死的特效路径必须登记 `ReferenceAssetList.txt`，否则手机包丢资源（见 [[ugc-lua-get-class-and-softpath]]）。
 
 相关：[[careat-carcannon-autotarget-damage]]、[[careat-hurt-smoke-particle]]
+
+## 2026-12-22~28 补充
+- 炮塔整体缩放 `PlatformTurretScale` 1.5 → 2.25；`TurretScale` 是另一层缩放，别混。
+- 12-23 加激光、火箭命中特效（按类型）；12-28 提交「添加炮塔攻击音效」。
+- 12-21 后炮塔 ID/品质配置见 [[careat-turret-gacha-loop]]、[[careat-turret-add-type-sop]]。

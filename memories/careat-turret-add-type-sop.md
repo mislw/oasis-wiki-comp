@@ -5,12 +5,12 @@ metadata:
   node_type: memory
   type: project
   originSessionId: c3e025e1-f2f7-4de0-b992-f167a5910366
-  modified: 2026-12-21T00:48:20.000Z
+  modified: 2026-12-21T09:00:42.890Z
 ---
 
 ## 2026-12-17~20 现状（覆盖下文旧项）
 
-**六品质（Q1~Q6）**：绿 1002 / 蓝 1007 / 紫 1008 / 橙 1017 / 红 1014 / 粉 1018。`TurretConfig.ItemIDByQuality` 全表；`TierByTypeQuality[1] = {[1]=1,[2]=1,[3]=2,[4]=2,[5]=3,[6]=3}`（绿蓝 PT_A、紫橙 PT_B、红粉 PT_C；三档模型成对 Q1-6 = A/A/B/B/C/C）。`TurretConfig.GetTypesAtQuality(nQuality)` 返回该品质有配置且有物品 ID 的种类池（合成随机种类、`TurretPanel:CanMergeAny` 用）。`SkillValue / BurstCount` 口径，Des 模板用 `{列名}` 占位。奖池以 `UGCLottery.uasset` 实表为准（历史「1008/1014 未进奖池」已过时，别直接引用）。
+**六品质（Q1~Q6）**：绿 1002 / 蓝 1007 / 紫 1008 / 橙 1017 / 红 1014 / 粉 1018。**2026-12-21 起物品 ID 配在 `Car_Turret.ItemID` 列**（`Struct_CarTurret` 新列，Lua `Row.ItemID`），`TurretConfig.Load()` 读表自动生成 `ItemIDByQuality/ItemIDByType/ByItemID`，新塔只配表不改 Lua；`TierByTypeQuality[1] = {[1]=1,[2]=1,[3]=2,[4]=2,[5]=3,[6]=3}`（绿蓝 PT_A、紫橙 PT_B、红粉 PT_C；三档模型成对 Q1-6 = A/A/B/B/C/C）。`TurretConfig.GetTypesAtQuality(nQuality)` 返回该品质有配置且有物品 ID 的种类池（合成随机种类、`TurretPanel:CanMergeAny` 用）。`SkillValue / BurstCount` 口径，Des 模板用 `{列名}` 占位。奖池以 `UGCLottery.uasset` 实表为准（历史「1008/1014 未进奖池」已过时，别直接引用）。
 
 **Type=1~6**：1 普通炮塔 / 2 哨兵塔 / 3 喷火塔 / 4 火箭塔 / **5 闪电塔（物品 1019，Car_Turret 行 ID 10）** / **6 冰能塔（物品 1021）**。
 - 闪电塔：360°、半径 2000、CD 2s、每击 400%、首击 + 至多 4 跳（不重复）；`SetBeamTargetPoint(0,B,0)` 世界坐标、beam/hit scale 10/4；模型三档同 `LIGHTNING_MESH`；类型特效目录 `Asset/Particles/Turret/Lightning/`。原 12-04 技能原型（[[careat-turret-lightning-skill]]）已被正式实现取代。
@@ -58,3 +58,9 @@ metadata:
 **已知欠账**：1008、1014 未进奖池；蓝色数值/名称仍占位；无固定验收脚本；PT_B 骨骼仅以 `fPitchZeroByTier[2]=124.2` 兜底，异常时再按 tier 覆盖完整骨骼；卡片扩行需同步改 `TurretMaxCard=12` 与 WBP。
 
 验证相关：图标被卡底盖住要显式 `SetZOrder`（见 [[careat-turret-shell-fx]]）；抽奖闭环见 [[careat-turret-gacha-loop]]；PT_B 模型细节见 [[careat-turret-model-sbt]]。
+
+## 2026-12-21~22 补充
+- `Car_Turret` 42 行（3001–3042），Type 1–7；六品质三档成对 `{1,1,2,2,3,3}`，伤害倍率 100/120/150/180/200/240%；二三档暂复用一档模型/图标/特效。
+- `TurretPanelEmptyText` 空态文案：「选中炮塔以查看详情」。
+- 移动端炮塔模型整体缩放：`PlatformTurretScale` 1.5 → 2.25（`TurretScale` 是另一层缩放，别混）。
+- 数值文本走大数（[[careat-bignumber-2026-12]]）。

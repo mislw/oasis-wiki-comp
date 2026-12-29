@@ -29,3 +29,5 @@ metadata:
 - 增量靠 `state/manifest.json`（源/目标 sha256）；首次备份在 `state/backups/`。
 - 改了转换模板或解析规则要把脚本里的 `CONVERTER_VERSION` 加 1，否则老条目不会重生成。
 - 只搬文件不做语义去重，同一结论两边各有一份是正常的。相关 [[oasis-context-locations]]。
+
+**2026-12-29 改动**：`update_claude_index` 渲染索引时对 title 截 22 字、desc 截 30 字（只影响 Claude `MEMORY.md` 的「来自 Codex 的同步」段，manifest 仍存完整标题/80 字短描述），把索引从 31.7KB 压到 22.9KB；没 bump `CONVERTER_VERSION`，因为索引每次 sync 重算。
