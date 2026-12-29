@@ -1,6 +1,34 @@
 # 进阶内容/GamePlay系统/物资系统/物资编辑器2.0
 
-> 官方知识库同步分类，共 14 篇文章
+> 官方知识库同步分类，共 15 篇文章
+
+---
+
+## UGC快捷栏支持枚举切换
+
+> 文档路径: 进阶内容 > GamePlay系统 > 物资系统 > 物资编辑器2.0 > UGC快捷栏支持枚举切换
+
+> 文档ID: 20515 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=W4zJUNwZ)
+
+> 新增: 2026-12-07 17:07:55
+
+# UGC快捷栏支持枚举切换
+
+![image2.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/goJw9image2.png)
+<br>
+快捷栏可支持：
+
+1. 经典快捷栏——自动拾取、右下角显示具体数量
+![屏幕截图 2026-11-23 161643 1.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/nMaLk%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-11-23%20161643%201.png)
+2. UGC快捷栏——自动拾取、大于1时在右下角显示具体数量、根据物品品质显示槽位底色、槽位情况
+![屏幕截图 2026-11-24 102452 1.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/CqvlG%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-11-24%20102452%201.png)
+3. 无快捷栏——不显示快捷栏，可在UI编辑器中，创建快捷栏模板后，自行挂接
+![屏幕截图 2026-11-24 101637 1.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/kP6sC%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-11-24%20101637%201.png)
+<br>
+>启用UGC快捷栏时需要在【玩法通用配置】的 "Game Part" 中配置 "GP_BackpackV2" 以 [启用UGC背包系统](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=OAv2Lp4x&autoJump=%E5%90%AF%E7%94%A8%E8%83%8C%E5%8C%85%E7%B3%BB%E7%BB%9F)
+
+
+![屏幕截图 2026-12-01 105751.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/XsUTY%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-01%20105751.png)
 
 ---
 
@@ -152,9 +180,9 @@
 
 > 文档ID: 20433 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=5GHskaj9)
 
-> 新增: 2026-08-12 12:35:58 | 更新: 2026-09-23 09:47:28
+> 新增: 2026-08-12 12:35:58 | 更新: 2026-12-14 16:16:05
 
-**涉及API/标识符:** `GameState.lua`, `LoadItemCustomData:~:text=GetItemCustomizedTypeV2-,LoadItemCustomData,-SaveItemCustomData`, `RegisterItemPropertyGetOverride:~:text=函数-,RegisterItemPropertyGetOverride,-UnregisterItemPropertyGetOverride`, `SaveItemCustomData:~:text=LoadItemCustomData-,SaveItemCustomData,-GetItemDefineID`, `UE.LoadClass`, `UGCBackpackSystemV2.AddItemV2`, `UGCGameData.AddItemWithInstanceData`, `UGCGameData.GetItemInstanceData`, `UGCGameData.ItemInstanceTablePath`, `UGCGameData.lua`, `UGCGameData.ParseItemIDFromDataID`, `UGCGameData.RegisterItemPropertyOverrides`, `UGCGameSystem.GetTableDataByRowName`, `UGCGameSystem.GetUGCResourcesFullPath`, `UGCItemSystemV2`, `UGCItemSystemV2.GetItemDetailV2`, `UGCItemSystemV2.GetItemNameV2`, `UGCItemSystemV2.LoadItemCustomData`, `UGCItemSystemV2.RegisterItemPropertyGetOverride`, `UGCItemSystemV2.SaveItemCustomData`, `UGCItemSystemV2.SpawnPickupWrapper`, `UGCPickupWrapper_BP`, `UGCPlayerController.lua`, `UGCPlayerController.SuperClass`, `UGCPresetCommonDropItemComponent.StrategySelector`
+**涉及API/标识符:** `GameState.lua`, `LoadItemCustomData:~:text=GetItemCustomizedTypeV2-,LoadItemCustomData,-SaveItemCustomData`, `RegisterItemPropertyGetOverride:~:text=函数-,RegisterItemPropertyGetOverride,-UnregisterItemPropertyGetOverride`, `SaveItemCustomData:~:text=LoadItemCustomData-,SaveItemCustomData,-GetItemDefineID`, `UE.LoadClass`, `UGCBackpackSystemV2.AddItemV2`, `UGCGameData.AddItemWithInstanceData`, `UGCGameData.GetItemInstanceData`, `UGCGameData.GetItemSkillEffectData`, `UGCGameData.ItemInstanceTablePath`, `UGCGameData.lua`, `UGCGameData.ParseItemIDFromDataID`, `UGCGameData.RegisterItemPropertyOverrides`, `UGCGameSystem.GetTableDataByRowName`, `UGCGameSystem.GetUGCResourcesFullPath`, `UGCItemSystemV2`, `UGCItemSystemV2.GetItemDetailV2`, `UGCItemSystemV2.GetItemNameV2`, `UGCItemSystemV2.LoadItemCustomData`, `UGCItemSystemV2.RegisterItemPropertyGetOverride`, `UGCItemSystemV2.SaveItemCustomData`, `UGCItemSystemV2.SpawnPickupWrapper`, `UGCPickupWrapper_BP`, `UGCPlayerController.lua`, `UGCPlayerController.SuperClass`, `UGCPresetCommonDropItemComponent.StrategySelector`
 
 # 物品实例化数据
 
@@ -538,6 +566,75 @@ end
 3.如需新增测试 Actor，直接在场景中复制一份已有的 Actor 即可
 
 4.启动 PIE 后，靠近拾取物并点击交互，即可生成带实例数据的 Wrapper
+
+<br>
+
+### 案例实现：投掷物伤害类型判断（ItemSkillEffect.BuffType 匹配）
+
+投掷物命中后，通过来源物品的实例数据判断本次投掷属于哪种元素伤害类型，供命中逻辑分支调用
+
+以下内容来自功能演示工程的投掷物实现，投掷物蓝图路径：Script/Blueprint/Prefabs/Projectiles/Projectile_InstanceItemHeatDamage.lua（继承自 PESkillProjectile_Grenade_C）
+
+**机制说明**
+
+投掷物是纯执行者：伤害类型不在投掷物/蓝图里配置，而是随物品实例数据（CustomData.DataID）走，投掷物命中后反查配表确定类型。
+
+BuffType 与伤害类型对应关系（同表内 BuffClass 字段一一对应）：
+
+|BuffType|伤害类型|BuffClass|
+|-|-|-|
+|1|寒冷（冰冻）|Buff_Freeze|
+|2|瘟疫（中毒）|Buff_Poison|
+|3|闪电|Buff_Lightning|
+|4|高温（灼烧）|Buff_Burn|
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/hM8aIimage.png)
+
+<br>
+
+**判断链路**
+
+与物品使用链路完全一致的 DataID 拼接规范：
+
+```lua
+投掷物 self.Context（引擎抛体上下文）
+ -> self.Context.WeaponDefineID              取来源物品 FItemDefineID
+ -> UGCItemSystemV2.LoadItemCustomData(..)   取 CustomData.DataID（只存后缀，如 "4"）
+ -> TypeSpecificID .. "_" .. 后缀             拼完整 DataID（如 "8310085_4"）
+ -> UGCGameData.GetItemSkillEffectData(..)   查 ItemSkillEffect 表行
+ -> tonumber(EffectRow.BuffType)             取 BuffType
+ -> BuffType == 期望类型                      匹配返回 true
+```
+
+**核心代码**
+
+```lua
+-- 完整 DataID 拼接（"ItemID_后缀"，如 "8310085_4"）
+local CustomData = UGCItemSystemV2.LoadItemCustomData(DefineID) or {}
+local Suffix = CustomData.DataID
+local FullDataID = tostring(DefineID.TypeSpecificID) .. "_" .. tostring(Suffix)
+
+-- 查表读 BuffType
+local EffectRow = UGCGameData.GetItemSkillEffectData(FullDataID)
+local BuffType = tonumber(EffectRow and EffectRow.BuffType)
+
+-- 匹配判定
+local bMatched = (BuffType == ExpectedBuffType)
+```
+
+可以在技能抛体添加范围Buff的 [自定义条件过滤器](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=g7gKrHOs&autoJump=%E8%87%AA%E5%AE%9A%E4%B9%89%E6%9D%A1%E4%BB%B6%E8%BF%87%E6%BB%A4%E5%99%A8) 里做判断
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/6XaImimage.png)
+
+**涉及文件**
+
+```lua
+Script/Blueprint/Prefabs/Projectiles/Projectile_InstanceItemHeatDamage.lua  -- 投掷物（BuffType 匹配）
+Script/Blueprint/UGCGameData.lua                                           -- GetItemSkillEffectData 查表接口
+Asset/Data/Table/Customized/ItemSkillEffect.ItemSkillEffect                -- 效果字段表（含新增 BuffType）
+```
+
+<br>
 
 ## 相关 API 接口
 
@@ -1267,7 +1364,7 @@ end
 
 > 文档ID: 20470 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=k7AanZsc)
 
-> 新增: 2026-09-02 13:55:03
+> 新增: 2026-09-02 13:55:03 | 更新: 2026-12-14 16:14:57
 
 **涉及API/标识符:** `BackpackSystemV2`, `BP_BackpackComponentV2`, `BP_BackpackUIComponentV2`, `Handle`, `InstanceID`, `int32`, `ItemDefineID`, `ItemID`, `OnAddItem`, `OnUse`, `UGCBackpackSystemV2`, `UGCBackpackSystemV2.CanDropItemV2`, `UGCBackpackSystemV2.DropItemByDefineIDV2`, `UGCBackpackSystemV2.DropItemV2`, `UGCBackpackSystemV2.GetItemCountV2`, `UGCBackpackSystemV2.GetItemDataV2`, `UGCBackpackSystemV2.UseItemV2`, `UGCItemSystemV2`, `Use`, `userdata`
 
@@ -1456,6 +1553,7 @@ end
 - 背包或仓库内物品实例过多。
 - 物品实例化数据过于庞大。
 - 生成在地面的拾取物数量过于庞大。
+> 目前拾取物的上限为：整个DS上限2w个，单区块拾取物上限1500个
 
 详见 [背包系统 - 自定义背包容量](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=OAv2Lp4x) 与 [背包系统 - 配置扩容代币](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=OAv2Lp4x) 关于容量规划的相关说明。
 
@@ -1657,7 +1755,7 @@ self._cachedItemDefineID = totable(defineID)
 
 > 文档ID: 20475 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=Wfut09Mv)
 
-> 新增: 2026-09-16 14:27:35 | 更新: 2026-11-23 19:10:37
+> 新增: 2026-09-16 14:27:35 | 更新: 2026-12-07 17:07:32
 
 **涉及API/标识符:** `bIsLeft`, `BP_BackpackUIComponentV2_Custom`, `consume_ui`, `CustomizeTagList`, `false`, `Image_QualityBar`, `UE.IsValid`, `UGCGameSystem.GetLocalPlayerController`, `UGCGameSystem.GetLocalPlayerPawn`, `UGCGameSystem.NewObject`, `UGCItemSystemV2.GetBigIconTextureWithPlayerSkinV2`, `UGCItemSystemV2.GetBigIconTextureWithPlayerSkinV2ByDefineID`, `UGCItemSystemV2.GetConfigItemHandle`, `UGCItemSystemV2.GetDisplayNameBySlotName`, `UGCItemSystemV2.GetEquipmentQualityTexturePath`, `UGCItemSystemV2.GetItemDetailV2`, `UGCItemSystemV2.GetItemDetailV2ByDefineID`, `UGCItemSystemV2.GetItemIconWithPlayerSkinV2`, `UGCItemSystemV2.GetItemIconWithPlayerSkinV2ByDefineID`, `UGCItemSystemV2.GetItemNameV2`, `UGCItemSystemV2.GetItemNameV2ByDefineID`, `UGCItemSystemV2.GetItemQualityV2`, `UGCItemSystemV2.GetItemQualityV2ByDefineID`, `UGCItemSystemV2.GetQualityBarTexturePath`, `UGCItemSystemV2.GetQualityTexturePath`, `UGCObjectUtility.AsyncLoadObject`, `UGCObjectUtility.AsyncLoadObjectBySoftPath`, `UGCWeaponManagerSystem.GetCurrentWeapon`
 
@@ -1948,7 +2046,7 @@ end
 
 **半屏背包格子行UI模板**
 
-全屏背包格子行UI模板，默认为两个物品一行：
+半屏背包格子行UI模板，默认为两个物品一行：
 
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/L85kOimage.png)
 
@@ -3651,9 +3749,9 @@ end
 
 > 文档ID: 20420 | [官网原文](https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=8NEXiznt)
 
-> 新增: 2026-07-27 19:03:53 | 更新: 2026-10-08 14:28:18
+> 新增: 2026-07-27 19:03:53 | 更新: 2026-12-14 16:15:51
 
-**涉及API/标识符:** `bPickUpWidgetEnable`, `Event_PickUpWrapperInfoChange`, `PickUpWidgetClass`, `true`, `UE.IsValid`, `UGCGameSystem.GetLocalPlayerPawn`, `UGCItemSystemV2.GetItemNameV2ByDefineID`, `UGCItemSystemV2.GetItemQualityV2ByDefineID`, `UGCItemSystemV2.GetQualityBarTexturePath`, `UGCObjectUtility.AsyncLoadObject`, `UGCPlayerPawnSystem.PickUpWrapperActor`
+**涉及API/标识符:** `AUGCPickUpWrapperActor`, `bPickUpWidgetEnable`, `CustomizeCanNetRelevantFor`, `CustomizeCanNetRelevantFor:~:text=OpenCustomizeNetRelevantCondition-,CustomizeCanNetRelevantFor,-事件`, `Event_PickUpWrapperInfoChange`, `GetItemOwner:~:text=SetItemOwner-,GetItemOwner,-CanShowPickUpWidget`, `nullptr`, `PickUpWidgetClass`, `SetItemOwner:~:text=GetItemCount-,SetItemOwner,-GetItemOwner`, `true`, `UE.IsValid`, `UGCActorComponentUtility.SpawnActor`, `UGCGameSystem.GetLocalPlayerPawn`, `UGCItemSystemV2.GetItemDefineID`, `UGCItemSystemV2.GetItemNameV2ByDefineID`, `UGCItemSystemV2.GetItemQualityV2ByDefineID`, `UGCItemSystemV2.GetQualityBarTexturePath`, `UGCObjectUtility.AsyncLoadObject`, `UGCPlayerControllerSystem.GetTeamID`, `UGCPlayerPawnSystem.PickUpWrapperActor`
 
 # 自定义拾取组件
 
@@ -3694,6 +3792,7 @@ end
 
 开启UGC拾取组件后，可以创建一个UGC拾取列表组件用于自定义，进入【Lua】即可自定义拾取物物品排序逻辑。
 
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/AFhD2image.png)
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/XSgkXimage.png)
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/GBaOsimage.png)
 
@@ -3842,6 +3941,102 @@ function UGCPickupWrapper_BP:CanShowPickUpWidget()
     return tostring(self.DefineID.TypeSpecificID):sub(1, 3) == "831"
 end
 ```
+<br>
+
+## 自定义拾取物归属
+
+此前 UGC 拾取物（AUGCPickUpWrapperActor）一旦落地即为“公共物品”，任何玩家都能看到并拾取。现在支持专属拾取物，例如任务奖励、个人掉落、私有战利品，只允许指定玩家拾取，为拾取 Wrapper 增加 物品所有者（ItemOwner） 机制，并开放了一个自定义网络相关性的扩展点。
+
+<br>
+
+### 物品所有者（ItemOwner）
+
+**相关API接口**
+
+|函数|说明|
+|-|-|
+|[SetItemOwner](https://developer.gp.qq.com/api/#/searchContent/AUGCPickUpWrapperActor?classDetailShow=true&path=class%2Fdetail%2FOthers%2FAUGCPickUpWrapperActor.json&isSelect=1&apiEnc=%5B%22%E7%B1%BB%22%5D&apiLabel=AUGCPickUpWrapperActor&autoJump=SetItemOwner:~:text=GetItemCount-,SetItemOwner,-GetItemOwner)|设置物品所有者,参数传 ``nullptr`` 表示清除归属，恢复所有玩家可拾取|
+|[GetItemOwner](https://developer.gp.qq.com/api/#/searchContent/AUGCPickUpWrapperActor?classDetailShow=true&path=class%2Fdetail%2FOthers%2FAUGCPickUpWrapperActor.json&isSelect=1&apiEnc=%5B%22%E7%B1%BB%22%5D&apiLabel=AUGCPickUpWrapperActor&autoJump=GetItemOwner:~:text=SetItemOwner-,GetItemOwner,-CanShowPickUpWidget)|获取物品所有者，未设置时返回 ``nullptr``|
+
+> 归属以 PlayerController 标识，因此角色死亡重生后归属依然有效，设置归属后，该拾取物只对所有者同步，其他玩家客户端上不会生成这个拾取物
+
+<br>
+
+### 自定义网络相关性扩展点
+
+开放了通用的相关性自定义能力，便于后续做 “只对特定玩家可见” 的玩法（如阵营专属物资），主要通过覆写 ``CustomizeCanNetRelevantFor`` 接口实现。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/tbDIUimage.png)
+
+**相关API接口**
+
+|函数|说明|
+|-|-|
+|[OpenCustomizeNetRelevantCondition](https://developer.gp.qq.com/api/#/searchContent/AUGCPickUpWrapperActor?classDetailShow=true&path=class%2Fdetail%2FOthers%2FAUGCPickUpWrapperActor.json&isSelect=1&apiEnc=%5B%22%E7%B1%BB%22%5D&apiLabel=AUGCPickUpWrapperActor&autoJump=OpenCustomizeNetRelevantCondition:~:text=CanShowPickUpWidget-,OpenCustomizeNetRelevantCondition,-CustomizeCanNetRelevantFor)|开启自定义网络相关性条件（开启后不还原）|
+|[CustomizeCanNetRelevantFor](https://developer.gp.qq.com/api/#/searchContent/AUGCPickUpWrapperActor?classDetailShow=true&path=class%2Fdetail%2FOthers%2FAUGCPickUpWrapperActor.json&isSelect=1&apiEnc=%5B%22%E7%B1%BB%22%5D&apiLabel=AUGCPickUpWrapperActor&autoJump=CustomizeCanNetRelevantFor:~:text=OpenCustomizeNetRelevantCondition-,CustomizeCanNetRelevantFor,-%E4%BA%8B%E4%BB%B6)|可重载/蓝图实现，返回该 Actor 对目标玩家是否可见，默认返回 ``true``|
+
+<br>
+
+### 示例：队伍专属拾取物
+
+1. 在内容管理器中创建一个拾取物蓝图
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/47l3mimage.png)
+
+2. 在拾取物蓝图里开启自定义网络相关性条件并重写可见性回调
+
+```lua
+function PickUpWrapperActor:ConfigureTeamPickup(OwnerController)
+    if not self:HasAuthority() or not UE.IsValid(OwnerController) then
+        return false
+    end
+
+    local TeamID = UGCPlayerControllerSystem.GetTeamID(OwnerController) -- 获取指定玩家队伍id
+		self.TeamPickupTeamID = TeamID
+
+    self:OpenCustomizeNetRelevantCondition() -- 开启自定义网络相关性条件
+
+    return true
+end
+```
+
+```lua
+-- 重写可见性回调
+function PickUpWrapperActor:CustomizeCanNetRelevantFor(RealViewer, ViewTarget, SrcLocation)
+    local TeamID = self.TeamPickupTeamID
+    if not TeamID then return true end
+
+		-- 只对指定同队伍玩家可见
+    return UE.IsValid(RealViewer)
+        and UGCPlayerControllerSystem.GetTeamID(RealViewer) == TeamID
+end
+```
+
+3. 在 UGCPlayerContorller 蓝图中写生成拾取物方法，示例中是按钮调用
+
+```lua
+function UGCPlayerController:SpawnTeamPickup()
+		local ItemID = 8310002
+		local DefineID = UGCItemSystemV2.GetItemDefineID(ItemID)
+		local Wrapper = UGCActorComponentUtility.SpawnActor(
+    		Pawn, WrapperClass, Location, Rotation, Scale, nil)
+
+		if not UE.IsValid(Wrapper) then return end
+
+		-- 设置拾取物蓝图属性
+		Wrapper.ItemID = ItemID
+		Wrapper:SetDefineID(DefineID)
+		Wrapper:SetCountOnServerAfterSpawn(1)
+
+		if not Wrapper:ConfigureTeamPickup(self) then
+    		Wrapper:K2_DestroyActor()
+		end
+end
+```
+
+4. 调试效果：操作同队伍玩家1或玩家2点击按钮生成拾取物，同队伍玩家可见且都可以拾取生成拾取物，不同队伍则不可见且不可拾取
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/nUlquimage.png)
 
 ---
 
