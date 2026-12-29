@@ -89,10 +89,10 @@ Oasis Companion（`D:\oasis\oasis-companion.exe`）最后一次实际 Workbench 
 
 相关 [[oasis-context-locations]]、[[oasis-wiki-ui-pipeline-codex-only]]。
 
-## 2026-12-29 整理记忆与 skill（未提交）
+## 2026-12-29 整理记忆与 skill（已提交推送 daac9d9 / 630936b）
 - Claude 记忆：Codex 新导入 5 篇 rollout（kYWo 改名 mechanical_octopus 并清掉旧 vehicle_skin_flight 文件、ROo5 吞噬升级扫光、hKKD 十连奖励横幅、MyxP violetraptor 恢复、kWrE 悬浮车六炮塔九挂件首模型）；新增 9 篇手写主题（`careat-progress-2026-12-29`、`careat-bignumber-2026-12`、`careat-matchmaking-and-start-slots-2026-12`、`careat-archive-reset-and-save-2026-12`、`careat-resource-paths-published-2026-12`、`careat-skin-and-vehicle-panel-2026-12`、`careat-spawner-and-performance-2026-12-23`、`careat-ui-input-and-responsive-2026-12`、`careat-fx-audio-and-anim-fixes-2026-12`）；把仓库独有的 `careat-satisfaction-playtest-2026-12-22.md` 拷回 Claude 目录；给 10 篇旧记忆追加日期段；改写 `MEMORY.md` 手写区。
 - `memory_sync.py`：`update_claude_index` 渲染时截断 title 22 字 / desc 30 字压索引；`MEMORY.md` 31.7KB → 22.9KB（192 链接，无悬空、无漏索引；210 行，超 200 行软线因为 Codex 条目 110 条）。已跑 `sync --prune`，33 项。
 - `oasis-wiki` skill（VERSION 仍 `1.260930.1`）：`pitfalls.md` 新增 10 节——Published Resource Paths、Looping Sound、Particle Color/Curve LUT、Mobile Combat Buttons/IsFocusable/二进制合并、Agent/Crowd Caps、SaveAssets 假成功、Reset Only Clears One Layer、Slot Types Without ZOrder、Submode Matchmaking PIE、Damage Source/Crit；`SKILL.md` Live Verification 补 4 条；`AGENTS.md` 补 4 条；`external-model-import.md` 补 Sculta 静态网格特效段。`check-skill-hygiene.ps1` clean；`check_companion_skill_versions.py` 仍 blocked（Companion 已卸载，预期）。
 - Codex 副本整目录重同步，备份 `oasis-wiki.pre-1.260930.1-20261229-093655`，逐文件一致。
-- 仓库 `D:\OasisCompanionBuild\git-sync\oasis-wiki-comp` 工作区：`skills/oasis-wiki` 与 `src-tauri/resources/skill` 已覆盖（均与 Claude 副本一致），`memories/` 镜像 85 篇（本次复制 25 篇）；`node --test "tests/*.test.mjs"` 57/57 绿。连同 12-25 的 22 个 wiki 文件改动一起**未提交未推送**；仓库是公开的，提交/推送要用户明确确认。
+- 仓库 `D:\OasisCompanionBuild\git-sync\oasis-wiki-comp` 工作区：`skills/oasis-wiki` 与 `src-tauri/resources/skill` 已覆盖（均与 Claude 副本一致），`memories/` 镜像 85 篇（本次复制 25 篇）；`node --test "tests/*.test.mjs"` 57/57 绿。连同 12-25 的 22 个 wiki 文件改动一起，用户确认后于 2026-12-29 提交并推到 `origin/main`（公开仓库）：`daac9d9` 官方 wiki Version 52；`630936b` 记忆整理 + skill 坑位更新。
 - 相关：[[careat-progress-2026-12-29]]、[[agent-memory-sync]]。
